@@ -142,6 +142,12 @@ class Storage:
             out.append(bar)
         return out
 
+    def prune_bars(self, interval: str, before_ts: int) -> int:
+        """Supprime les bougies plus anciennes qu'une date (garde la base compacte)."""
+        with self._lock, self._db:
+            cur = self._db.execute("DELETE FROM bars WHERE interval=? AND ts<?", (interval, before_ts))
+        return cur.rowcount
+
     def bar_stats(self) -> list[dict]:
         with self._lock:
             rows = self._db.execute(

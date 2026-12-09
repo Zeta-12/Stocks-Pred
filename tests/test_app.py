@@ -185,3 +185,48 @@ def test_hub_tick_and_poll_merge(tmp_path, provider):
     assert merged["price"] == 110.0 and merged["source"] == "stream"
     # symbole inconnu
     assert hub.apply_tick({"id": "ZZZ", "price": 1.0, "time": "0"}) is None
+
+
+# -- version statique (GitHub Pages) ------------------------------------------------------------
+def test_build_static_site(tmp_path, provider):
+    import json
+
+    from stockpred.config import RANGES
+    from stockpred.static_site import build_site, safe_name
+
+    svc = MarketService(provider, Storage(tmp_path / "s.db", seed=False))
+    out = tmp_path / "_site"
+    summary = build_site(out, svc, [("^FCHI", "CAC 40"), ("BADSYM", "Erreur"), ("COIN-USD", "Crypto")])
+    assert summary["ok"] == 1 and "BADSYM" in summary["errors"] and summary["excluded"] == ["COIN-USD"]
+
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert 'data-mode="static"' in html and 'src="static/app.js"' in html
+    assert (out / "static" / "app.js").exists() and (out / ".nojekyll").exists()
+    assert not (out / "static" / "index.html").exists()
+
+    data = json.loads((out / "data" / "watchlist.json").read_text(encoding="utf-8"))
+    assert [w["symbol"] for w in data["watchlist"]] == ["^FCHI", "BADSYM"]
+    assert data["quotes"]["^FCHI"]["price"] == 102.5 and "bars" not in data["quotes"]["^FCHI"]
+    assert data["status"]["mode"] == "static"
+
+    assert safe_name("^FCHI") == "_FCHI" and safe_name("EURUSD=X") == "EURUSD_X" and safe_name("MC.PA") == "MC.PA"
+    for r in RANGES:
+        h = json.loads((out / "data" / "history" / "_FCHI" / f"{r}.json").read_text(encoding="utf-8"))
+        assert h["symbol"] == "^FCHI" and h["range"] == r and h["bars"]
+    assert not (out / "data" / "history" / "BADSYM").exists()
+
+
+def test_load_watchlist_file(tmp_path):
+    from stockpred.config import load_watchlist
+
+    f = tmp_path / "w.json"
+    f.write_text('[{"symbol": "^FCHI", "name": "CAC 40"}, "AAPL"]', encoding="utf-8")
+    assert load_watchlist(f) == [("^FCHI", "CAC 40"), ("AAPL", "AAPL")]
+    assert load_watchlist(tmp_path / "absent.json") == list(DEFAULT_WATCHLIST)
+
+
+def test_prune_bars(tmp_path):
+    s = Storage(tmp_path / "p.db", seed=False)
+    s.save_bars("X", "1m", [{"t": 10, "c": 1.0}, {"t": 20, "c": 2.0}])
+    assert s.prune_bars("1m", 15) == 1
+    assert [b["t"] for b in s.load_bars("X", "1m")] == [20]

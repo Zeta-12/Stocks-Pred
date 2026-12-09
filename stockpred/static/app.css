@@ -250,6 +250,10 @@ button, select, input { font: inherit; color: inherit; }
 .stats dd { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
 
 .foot { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
+.static-note { margin: 0 0 6px; }
+.static-note code { font-size: 11px; padding: 1px 4px; border-radius: 4px; background: var(--surface-2); }
+/* Version statique (GitHub Pages) : pas de modification de la liste depuis l'interface. */
+[data-mode="static"] .card-add, [data-mode="static"] .card-remove { display: none; }
 
 /* ---- Dialogue d'ajout ------------------------------------------------------------ */
 .dialog {
