@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from .features import FEATURES
-from .model import evaluate, make_model, predict, split
+from .model import DEFAULT_MODEL, evaluate, make_model, predict, split
 from .portfolio import Portfolio, StrategyConfig
 
 
@@ -24,11 +24,11 @@ def _max_drawdown(values: list[float]) -> float:
 
 
 def run_backtest(data: pd.DataFrame, fx_factors: dict[str, float], cfg: StrategyConfig,
-                 capital: float = 1000.0, test_fraction: float = 0.2) -> dict:
+                 capital: float = 1000.0, test_fraction: float = 0.2, kind: str = DEFAULT_MODEL) -> dict:
     train_rows, test_rows, cutoff = split(data, test_fraction)
     if len(train_rows) < 500 or train_rows["y"].nunique() < 2:
         raise ValueError("Historique insuffisant pour le backtest")
-    model = make_model()
+    model = make_model(kind)
     model.fit(train_rows[FEATURES], train_rows["y"].astype(int))
     metrics = evaluate(test_rows["y"].to_numpy(), predict(model, test_rows), cfg.enter)
 

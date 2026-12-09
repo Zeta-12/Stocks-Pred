@@ -1,11 +1,12 @@
-"""Simulation en direct, exécutée par étapes (une étape à chaque passage du workflow).
+"""Compétition en direct entre modèles, exécutée par étapes (une à chaque passage du workflow).
 
-À chaque étape :
-  1. valorisation du portefeuille et de la référence aux cours du moment ;
+Chaque modèle gère son propre portefeuille, avec la même mise, les mêmes actifs, les
+mêmes règles et les mêmes frais. Seule la prédiction change. À chaque étape :
+  1. valorisation des portefeuilles et de la référence aux cours du moment ;
   2. si une décision est due (toutes les heures) et qu'au moins un marché est ouvert :
-     mise à jour de l'historique horaire, ré-entraînement du modèle, prédictions,
+     mise à jour de l'historique horaire, ré-entraînement de chaque modèle, prédictions,
      ordres sur les marchés ouverts ;
-  3. une fois par jour : backtest et évaluation hors échantillon du modèle ;
+  3. une fois par jour : backtest et évaluation hors échantillon de chaque modèle ;
   4. écriture de l'état (state.json) et du résumé affiché par la page (summary.json).
 """
 
@@ -22,7 +23,7 @@ from ..provider import DataError, normalize_symbol
 from ..service import MarketService
 from .backtest import run_backtest
 from .features import FEATURES, HORIZON, build_dataset
-from .model import labeled, latest_rows, predict, train
+from .model import DEFAULT_MODEL, MODELS, labeled, latest_rows, predict, train
 from .portfolio import Portfolio, StrategyConfig, fx_symbol, plan_orders, to_eur_factor
 
 log = logging.getLogger(__name__)
@@ -34,6 +35,8 @@ MIN_HISTORY_BARS = 1000
 QUOTE_MAX_AGE = 600       # secondes : au-delà, la cotation est rafraîchie
 DECISION_TOLERANCE = 600  # les exécutions planifiées de GitHub peuvent arriver en retard
 MAX_PRED_LOG = 5000
+MAX_TRADES_SHOWN = 200
+STATE_VERSION = 2
 
 
 @dataclass
@@ -43,7 +46,13 @@ class SimConfig:
     duration_days: float = 7.0
     decision_minutes: int = 60
     universe: list | str = "watchlist"
+    models: list[str] = field(default_factory=lambda: [DEFAULT_MODEL])
     strategy: StrategyConfig = field(default_factory=StrategyConfig)
+
+    def __post_init__(self) -> None:
+        unknown = [m for m in self.models if m not in MODELS]
+        if unknown or not self.models or len(set(self.models)) != len(self.models):
+            raise ValueError(f"Liste de modèles invalide : {self.models} (disponibles : {', '.join(MODELS)})")
 
     @classmethod
     def load(cls, path: Path | str = SIM_CONFIG_FILE) -> "SimConfig":
@@ -115,24 +124,35 @@ def load_state(state_dir: Path) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
+def _current(state: dict | None, cfg: SimConfig) -> bool:
+    return state is not None and state.get("id") == cfg.id and state.get("version") == STATE_VERSION
+
+
+def new_agent() -> dict:
+    return {"trades": [], "predictions": None, "pred_log": [], "model": None, "backtest": None}
+
+
 def new_state(cfg: SimConfig, prices_eur: dict[str, float], universe: list[str], now: float) -> dict:
     bench = Portfolio(cash=cfg.capital)
     priced = [s for s in universe if prices_eur.get(s)]
     for sym in priced:  # référence : répartition égale au départ, puis on ne touche plus à rien
         bench.buy(sym, cfg.capital / len(universe), prices_eur[sym], cfg.strategy.fee_rate, t=now)
+    # Les concurrents sont fixés au départ : pour en changer, il faut une nouvelle compétition (autre id).
     return {
-        "id": cfg.id, "version": 1, "created_at": now, "start": now,
+        "id": cfg.id, "version": STATE_VERSION, "created_at": now, "start": now,
         "end": now + cfg.duration_days * 86400, "capital": cfg.capital, "status": "running",
-        "portfolio": Portfolio(cash=cfg.capital).to_dict(), "benchmark": bench.to_dict(),
-        "last_decision": None, "decisions": 0, "equity": [], "trades": [],
-        "predictions": None, "pred_log": [], "model": None, "backtest": None, "errors": [],
+        "benchmark": bench.to_dict(), "agent_ids": list(cfg.models),
+        "agents": {m: {"portfolio": Portfolio(cash=cfg.capital).to_dict(), **new_agent()} for m in cfg.models},
+        "last_decision": None, "decisions": 0, "backtest_date": None, "data": None,
+        "equity": [],  # [t, référence, modèle 1, modèle 2, …] dans l'ordre de agent_ids
+        "errors": [],
     }
 
 
-def resolve_predictions(state: dict, histories: dict[str, list[dict]], now: float) -> None:
+def resolve_predictions(book: dict, histories: dict[str, list[dict]], now: float) -> None:
     """Vérifie les prédictions passées dont l'horizon est atteint (bougie terminée)."""
     index = {s: {b["t"]: i for i, b in enumerate(bars)} for s, bars in histories.items()}
-    for entry in state["pred_log"]:
+    for entry in book["pred_log"]:
         if entry.get("resolved"):
             continue
         bars = histories.get(entry["symbol"]) or []
@@ -141,17 +161,21 @@ def resolve_predictions(state: dict, histories: dict[str, list[dict]], now: floa
             continue
         up = bars[i + HORIZON]["c"] > entry["c0"]
         entry.update(resolved=True, up=up, correct=(entry["p"] >= 0.5) == up)
-    del state["pred_log"][:-MAX_PRED_LOG]
+    del book["pred_log"][:-MAX_PRED_LOG]
 
 
-def accuracy(state: dict, cfg: StrategyConfig) -> dict:
-    done = [e for e in state["pred_log"] if e.get("resolved")]
+def accuracy(book: dict, cfg: StrategyConfig) -> dict:
+    done = [e for e in book["pred_log"] if e.get("resolved")]
     strong = [e for e in done if e["p"] >= cfg.enter or e["p"] < cfg.exit]
     rate = lambda rows: (sum(e["correct"] for e in rows) / len(rows)) if rows else None  # noqa: E731
     return {"resolved": len(done), "correct": sum(e["correct"] for e in done), "rate": rate(done),
             "up_rate": (sum(e["up"] for e in done) / len(done)) if done else None,
             "strong_resolved": len(strong), "strong_rate": rate(strong),
-            "pending": sum(1 for e in state["pred_log"] if not e.get("resolved"))}
+            "pending": sum(1 for e in book["pred_log"] if not e.get("resolved"))}
+
+
+def _error(state: dict, now: float, exc: Exception, agent: str | None = None) -> None:
+    state["errors"] = (state["errors"] + [{"t": now, "agent": agent, "error": str(exc)}])[-20:]
 
 
 # -- une étape ------------------------------------------------------------------------------------
@@ -163,8 +187,8 @@ def run_step(service: MarketService, cfg: SimConfig, state_dir: Path | str, site
     state_dir.mkdir(parents=True, exist_ok=True)
     state = load_state(state_dir)
     frozen = state_dir / "summary.json"
-    if state is not None and state.get("id") == cfg.id and state["status"] == "finished" and frozen.exists():
-        # Simulation terminée : le résumé final est figé, rien n'est recalculé.
+    if _current(state, cfg) and state["status"] == "finished" and frozen.exists():
+        # Compétition terminée : le résumé final est figé, rien n'est recalculé.
         text = frozen.read_text(encoding="utf-8")
         _publish(text, site_dir)
         return json.loads(text)
@@ -175,9 +199,8 @@ def run_step(service: MarketService, cfg: SimConfig, state_dir: Path | str, site
 
     quotes, factors, prices_eur = market_context(service, symbols, now)
 
-    if state is None or state.get("id") != cfg.id:
+    if not _current(state, cfg):
         state = new_state(cfg, prices_eur, symbols, now)
-    pf = Portfolio.from_dict(state["portfolio"])
     bench = Portfolio.from_dict(state["benchmark"])
 
     if state["status"] == "running":
@@ -188,13 +211,14 @@ def run_step(service: MarketService, cfg: SimConfig, state_dir: Path | str, site
             state["status"] = "finished"
         elif due and open_symbols:
             try:
-                decide(service, cfg, state, pf, names, symbols, open_symbols, quotes, prices_eur, factors, now)
-            except Exception as exc:  # une décision ratée ne doit pas arrêter la simulation
+                decide(service, cfg, state, names, symbols, open_symbols, quotes, prices_eur, factors, now)
+            except Exception as exc:  # une décision ratée ne doit pas arrêter la compétition
                 log.exception("Décision impossible")
-                state["errors"] = (state["errors"] + [{"t": now, "error": str(exc)}])[-20:]
-        state["equity"].append([int(now), round(pf.equity(prices_eur), 2), round(bench.equity(prices_eur), 2)])
+                _error(state, now, exc)
+        state["equity"].append([int(now), round(bench.equity(prices_eur), 2), *(
+            round(Portfolio.from_dict(state["agents"][a]["portfolio"]).equity(prices_eur), 2)
+            for a in state["agent_ids"])])
 
-    state["portfolio"] = pf.to_dict()
     summary = build_summary(state, cfg, quotes, prices_eur, names, now)
     (state_dir / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
     text = json.dumps(summary, ensure_ascii=False, separators=(",", ":"))
@@ -210,16 +234,48 @@ def _publish(text: str, site_dir: Path | str | None) -> None:
         target.write_text(text, encoding="utf-8")
 
 
-def decide(service, cfg: SimConfig, state: dict, pf: Portfolio, names: dict, symbols: list[str],
-           open_symbols: list[str], quotes: dict, prices_eur: dict, factors: dict, now: float) -> None:
+def decide(service, cfg: SimConfig, state: dict, names: dict, symbols: list[str], open_symbols: list[str],
+           quotes: dict, prices_eur: dict, factors: dict, now: float) -> None:
+    """Mêmes données pour tous ; chaque modèle s'entraîne, prédit et passe ses ordres."""
     histories = {s: hourly_history(service, s, now) for s in symbols}
     data = build_dataset(histories)
-    model = train(data)
     latest = latest_rows(data, now)
-    probs_all = dict(zip(latest.index, predict(model, latest))) if len(latest) else {}
-    resolve_predictions(state, histories, now)
+    today = time.strftime("%Y-%m-%d", time.gmtime(now))
+    backtest_due = state.get("backtest_date") != today
+    for agent_id in state["agent_ids"]:
+        agent = state["agents"][agent_id]
+        try:
+            decide_agent(agent_id, agent, cfg, data, latest, histories, names, symbols, open_symbols,
+                         quotes, prices_eur, now)
+        except Exception as exc:  # un modèle en panne ne bloque pas les autres
+            log.exception("Décision impossible pour %s", agent_id)
+            _error(state, now, exc, agent_id)
+        if backtest_due:
+            try:
+                bt = run_backtest(data, factors, cfg.strategy, cfg.capital, kind=agent_id)
+                bt["date"] = today
+                agent["backtest"] = bt
+            except Exception as exc:
+                log.exception("Backtest impossible pour %s", agent_id)
+                _error(state, now, exc, agent_id)
+    if backtest_due:
+        state["backtest_date"] = today
+    state["last_decision"] = now
+    state["decisions"] += 1
+    state["data"] = {
+        "trained_at": now, "rows": int(len(labeled(data))), "symbols": int(data["symbol"].nunique()),
+        "features": FEATURES, "horizon_bars": HORIZON,
+        "first_bar": int(data["t"].min()), "last_bar": int(data["t"].max()),
+    }
 
+
+def decide_agent(agent_id: str, agent: dict, cfg: SimConfig, data, latest, histories: dict, names: dict,
+                 symbols: list[str], open_symbols: list[str], quotes: dict, prices_eur: dict, now: float) -> None:
     s_cfg = cfg.strategy
+    model = train(data, agent_id)
+    probs_all = dict(zip(latest.index, predict(model, latest))) if len(latest) else {}
+    resolve_predictions(agent, histories, now)
+
     items = []
     for sym in symbols:
         p = probs_all.get(sym)
@@ -228,10 +284,11 @@ def decide(service, cfg: SimConfig, state: dict, pf: Portfolio, names: dict, sym
                       "signal": signal, "market_open": sym in open_symbols,
                       "bar_t": int(latest.loc[sym, "t"]) if sym in latest.index else None})
         if p is not None and sym in open_symbols:
-            state["pred_log"].append({"t": now, "symbol": sym, "p": float(p), "bar_t": int(latest.loc[sym, "t"]),
+            agent["pred_log"].append({"t": now, "symbol": sym, "p": float(p), "bar_t": int(latest.loc[sym, "t"]),
                                       "c0": float(latest.loc[sym, "c"])})
-    state["predictions"] = {"t": now, "horizon_bars": HORIZON, "items": items}
+    agent["predictions"] = {"t": now, "horizon_bars": HORIZON, "items": items}
 
+    pf = Portfolio.from_dict(agent["portfolio"])
     probs = {s: float(probs_all[s]) for s in open_symbols if s in probs_all}
     for order in plan_orders(pf, probs, prices_eur, s_cfg, now=now):
         sym = order["symbol"]
@@ -239,60 +296,64 @@ def decide(service, cfg: SimConfig, state: dict, pf: Portfolio, names: dict, sym
                 else pf.buy(sym, order["amount_eur"], prices_eur[sym], s_cfg.fee_rate, t=now))
         if done:
             q = quotes[sym]
-            state["trades"].append({**done, "t": now, "name": names.get(sym, sym), "price": q["price"],
+            agent["trades"].append({**done, "t": now, "name": names.get(sym, sym), "price": q["price"],
                                     "currency": q.get("currency"), "p_up": order["p_up"], "reason": order["reason"]})
-    state["last_decision"] = now
-    state["decisions"] += 1
-
-    rows = labeled(data)
-    today = time.strftime("%Y-%m-%d", time.gmtime(now))
-    if not state.get("backtest") or state["backtest"].get("date") != today:
-        bt = run_backtest(data, factors, s_cfg, cfg.capital)
-        bt["date"] = today
-        state["backtest"] = bt
-    state["model"] = {
-        "type": "Gradient boosting (scikit-learn HistGradientBoostingClassifier)",
-        "trained_at": now, "rows": int(len(rows)), "symbols": int(data["symbol"].nunique()),
-        "features": FEATURES, "horizon_bars": HORIZON,
-        "first_bar": int(data["t"].min()), "last_bar": int(data["t"].max()),
-        "test": state["backtest"]["metrics"] if state.get("backtest") else None,
-    }
+    agent["portfolio"] = pf.to_dict()
+    agent["model"] = {"trained_at": now}
 
 
-def build_summary(state: dict, cfg: SimConfig, quotes: dict, prices_eur: dict, names: dict, now: float) -> dict:
-    pf = Portfolio.from_dict(state["portfolio"])
-    bench = Portfolio.from_dict(state["benchmark"])
-    if state["equity"]:
-        _, equity, bench_equity = state["equity"][-1]
-    else:
-        equity, bench_equity = pf.equity(prices_eur), bench.equity(prices_eur)
-    positions = []
+# -- résumé pour la page ------------------------------------------------------------------------
+def _positions(pf: Portfolio, equity: float, quotes: dict, prices_eur: dict, names: dict, now: float) -> list[dict]:
+    out = []
     for sym, pos in pf.positions.items():
         price_eur = prices_eur.get(sym)
         value = pos["qty"] * price_eur if price_eur else pos["cost_eur"]
         q = quotes.get(sym, {})
-        positions.append({
+        out.append({
             "symbol": sym, "name": names.get(sym, sym), "qty": pos["qty"], "price": q.get("price"),
             "currency": q.get("currency"), "value_eur": value, "cost_eur": pos["cost_eur"],
             "pnl_eur": value - pos["cost_eur"], "pnl_pct": (value / pos["cost_eur"] - 1) * 100 if pos["cost_eur"] else None,
             "weight": value / equity if equity else None, "market_open": is_open(q, now),
             "last_buy": pos.get("last_buy"),
         })
-    positions.sort(key=lambda p: -p["value_eur"])
+    return sorted(out, key=lambda p: -p["value_eur"])
+
+
+def build_summary(state: dict, cfg: SimConfig, quotes: dict, prices_eur: dict, names: dict, now: float) -> dict:
     capital = state["capital"]
+    ids = state["agent_ids"]
+    bench = Portfolio.from_dict(state["benchmark"])
+    last_point = state["equity"][-1] if state["equity"] else None
+    bench_equity = last_point[1] if last_point else bench.equity(prices_eur)
+    agents = []
+    for i, agent_id in enumerate(ids):
+        agent = state["agents"][agent_id]
+        spec = MODELS[agent_id]
+        pf = Portfolio.from_dict(agent["portfolio"])
+        equity = last_point[2 + i] if last_point else pf.equity(prices_eur)
+        bt = agent.get("backtest")
+        agents.append({
+            "id": agent_id, "name": spec.name, "description": spec.description, "slot": i,
+            "equity": equity, "return_pct": (equity / capital - 1) * 100,
+            "vs_bench_pts": (equity - bench_equity) / capital * 100,
+            "cash": pf.cash, "fees_paid": pf.fees_paid,
+            "positions": _positions(pf, equity, quotes, prices_eur, names, now),
+            "trades": list(reversed(agent["trades"][-MAX_TRADES_SHOWN:])), "trades_count": len(agent["trades"]),
+            "predictions": agent["predictions"], "accuracy": accuracy(agent, cfg.strategy),
+            "trained_at": (agent.get("model") or {}).get("trained_at"),
+            "test": bt["metrics"] if bt else None, "backtest": bt,
+        })
+    for rank, a in enumerate(sorted(agents, key=lambda a: (-a["equity"], a["slot"])), start=1):
+        a["rank"] = rank
     last = state["last_decision"]
     return {
-        "generated_at": now, "id": state["id"], "status": state["status"],
+        "version": STATE_VERSION, "generated_at": now, "id": state["id"], "status": state["status"],
         "start": state["start"], "end": state["end"], "capital": capital, "currency": "EUR",
-        "equity": equity, "cash": pf.cash, "fees_paid": pf.fees_paid,
-        "return_pct": (equity / capital - 1) * 100,
-        "benchmark_equity": bench_equity, "bench_return_pct": (bench_equity / capital - 1) * 100,
-        "positions": positions,
-        "equity_curve": state["equity"],
-        "trades": list(reversed(state["trades"][-300:])), "trades_count": len(state["trades"]),
-        "predictions": state["predictions"],
-        "accuracy": accuracy(state, cfg.strategy),
-        "model": state["model"], "backtest": state["backtest"],
+        "benchmark": {"equity": bench_equity, "return_pct": (bench_equity / capital - 1) * 100, "fees_paid": bench.fees_paid,
+                      "positions": _positions(bench, bench_equity, quotes, prices_eur, names, now)},
+        "agents": agents,
+        "equity_curve": state["equity"], "curve_columns": ["t", "benchmark", *ids],
+        "data": state.get("data"),
         "strategy": asdict(cfg.strategy), "decision_minutes": cfg.decision_minutes,
         "duration_days": cfg.duration_days, "decisions": state["decisions"],
         "last_decision": last, "next_decision": (last + cfg.decision_minutes * 60) if last else None,

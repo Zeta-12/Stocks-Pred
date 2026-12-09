@@ -88,17 +88,27 @@ activité : un commit ou un lancement manuel les réactive.
 
 Génération locale : `python -m stockpred build-static --out _site`, puis servir le dossier `_site`.
 
-## Simulation de trading (IA)
+## Compétition de modèles d'IA
 
-Une expérience : une IA reçoit **1 000 € fictifs** et gère seule un portefeuille pendant **7 jours**, sur les actifs
-de [watchlist.json](watchlist.json). Résultats en ligne : <https://zeta-12.github.io/Stocks-Pred/simulation.html>.
+Une expérience : **cinq modèles d'apprentissage** reçoivent chacun **1 000 € fictifs** et gèrent seuls leur
+portefeuille pendant **7 jours**, sur les actifs de [watchlist.json](watchlist.json). Classement en ligne :
+<https://zeta-12.github.io/Stocks-Pred/simulation.html>.
 
-**Le modèle.** À chaque décision, un modèle de gradient boosting (scikit-learn) est ré-entraîné sur deux ans de
-bougies horaires de tous les actifs. Il reçoit 17 indicateurs techniques (rendements passés sur 1 h à 2 semaines,
-volatilité, RSI, écart aux moyennes mobiles, heure, jour de la semaine). Il estime la probabilité que chaque cours
-soit plus haut 7 heures de cotation plus tard (environ une séance).
+**Les concurrents** (scikit-learn), tous ré-entraînés à chaque décision sur les mêmes deux ans de bougies horaires :
 
-**Les règles** ([simulation.json](simulation.json)) :
+| Clé | Modèle | Principe |
+|---|---|---|
+| `gbm` | Gradient boosting | 150 petits arbres de décision ; chacun corrige les erreurs des précédents |
+| `logit` | Régression logistique | une somme pondérée des indicateurs, transformée en probabilité |
+| `forest` | Forêt aléatoire | 150 arbres entraînés chacun sur un tirage des données, qui votent |
+| `mlp` | Réseau de neurones | perceptron à deux couches cachées (32 et 16 neurones) |
+| `knn` | Plus proches voisins | les 250 situations passées les plus ressemblantes, et ce qui a suivi |
+
+Chacun reçoit les mêmes 17 indicateurs techniques : rendements passés sur 1 h à 2 semaines, volatilité, RSI, écart
+aux moyennes mobiles, heure, jour de la semaine. Chacun estime la probabilité que chaque cours soit plus haut
+7 heures de cotation plus tard (environ une séance).
+
+**Les règles**, identiques pour tous ([simulation.json](simulation.json)) ; seule la prédiction change :
 
 - une décision par heure au plus, seulement pour les actifs dont le marché est ouvert ;
 - achat si la probabilité de hausse atteint 55 % ; poids visé = (probabilité − 50 %) × 2, au plus 25 % par actif ;
@@ -106,29 +116,33 @@ soit plus haut 7 heures de cotation plus tard (environ une séance).
 - pas d'ordre pour un écart inférieur à 5 % du portefeuille ; 0,1 % de frais par ordre ;
 - ni vente à découvert ni levier ; les actifs hors euro sont convertis au taux du moment.
 
-**La référence.** Pour juger l'IA, un second portefeuille achète tous les actifs à parts égales au départ et ne
-bouge plus (« acheter et conserver »). L'IA n'a de mérite que si elle fait mieux que cette référence.
+**La référence.** Un portefeuille supplémentaire achète tous les actifs à parts égales au départ et ne bouge plus
+(« acheter et conserver »). Un modèle n'a de mérite que s'il fait mieux que cette référence.
 
-**Le backtest.** La page montre aussi ce qu'auraient donné les mêmes règles sur les derniers mois d'historique.
-Le modèle n'y est entraîné que sur les données antérieures à la période testée. Il est recalculé chaque jour.
+**Le backtest.** La page compare aussi ce qu'auraient donné les mêmes règles avec chaque modèle sur les derniers
+mois d'historique. Chaque modèle n'y est entraîné que sur les données antérieures à la période testée. Il est
+recalculé chaque jour.
 
-**À quoi s'attendre.** Prédire les cours à quelques heures est très difficile. Sur l'historique, ce modèle ne fait
-pas mieux que le hasard : environ 51 % de prédictions justes, un peu moins qu'en pariant toujours sur la hausse
-(52 %), pour une AUC de 0,50. Son backtest finit en dessous de la référence. La simulation montre ce qu'une IA livrée à elle-même fait réellement, frais compris. Ce n'est pas une
-stratégie à suivre.
+**À quoi s'attendre.** Prédire les cours à quelques heures est très difficile. Sur l'historique, aucun des cinq
+modèles ne fait mieux que le hasard : de 49 à 51 % de prédictions justes, pour une AUC de 0,48 à 0,49 (0,5 =
+hasard). Tous finissent leur backtest sous la référence. Les écarts entre eux viennent surtout des frais : un modèle
+très sûr de lui, comme le réseau de neurones, passe beaucoup plus d'ordres. La compétition montre ce que des IA
+livrées à elles-mêmes font réellement, frais compris. Ce n'est pas une stratégie à suivre.
 
-**Fonctionnement.** Le workflow de publication fait avancer la simulation d'une étape à chaque passage. L'état
-(portefeuille, ordres, prédictions) est enregistré dans la branche `simulation` du dépôt. La simulation démarre au
-premier passage du workflow et s'arrête d'elle-même au bout de 7 jours ; son résumé final reste ensuite affiché.
-Pour en lancer une nouvelle, changez `id` (et si besoin `capital`, `duration_days`, `strategy`) dans
-[simulation.json](simulation.json), puis poussez sur `main`.
+**Fonctionnement.** Le workflow de publication fait avancer la compétition d'une étape à chaque passage. L'état
+(portefeuilles, ordres, prédictions) est enregistré dans la branche `simulation` du dépôt. La compétition démarre
+au premier passage du workflow et s'arrête d'elle-même au bout de 7 jours ; son résultat final reste ensuite
+affiché. Les concurrents sont fixés au départ. Pour une nouvelle compétition, changez `id` dans
+[simulation.json](simulation.json), et si besoin `models`, `capital`, `duration_days` ou `strategy`, puis poussez
+sur `main`.
 
 En local :
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py -m stockpred backtest                       # backtest des règles sur l'historique
-& $py -m stockpred simulate                       # une étape de simulation (état dans data/sim)
+& $py -m stockpred backtest                       # backtest de chaque modèle sur l'historique
+& $py -m stockpred backtest --model mlp           # un seul modèle
+& $py -m stockpred simulate                       # une étape de la compétition (état dans data/sim)
 & $py -m stockpred simulate --force               # forcer une décision maintenant
 ```
 
@@ -185,13 +199,13 @@ stockpred/
   server.py     FastAPI : API REST, /ws, fichiers statiques
   __main__.py   ligne de commande
   static_site.py  génération de la version statique (GitHub Pages)
-  sim/          simulation : indicateurs, modèle, portefeuille, backtest, moteur
+  sim/          compétition : indicateurs, modèles, portefeuille, backtest, moteur
   static/       interface (HTML/CSS/JS, Lightweight Charts embarqué)
 .github/workflows/
   pages.yml     récupération planifiée des cours, simulation + publication sur GitHub Pages
   tests.yml     tests à chaque push / pull request
 watchlist.json  liste de suivi de la version publiée
-simulation.json paramètres de la simulation de trading
+simulation.json paramètres de la compétition de modèles
 tests/          tests hors ligne (fournisseur factice)
 ```
 

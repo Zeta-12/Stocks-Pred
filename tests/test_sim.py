@@ -14,7 +14,7 @@ from stockpred.sim import engine
 from stockpred.sim.backtest import run_backtest
 from stockpred.sim.engine import SimConfig, run_step
 from stockpred.sim.features import FEATURES, HORIZON, add_label, build_dataset, compute_features, frame_from_bars
-from stockpred.sim.model import latest_rows
+from stockpred.sim.model import MODELS, latest_rows, predict, train
 from stockpred.sim.portfolio import Portfolio, StrategyConfig, plan_orders, to_eur_factor
 from stockpred.storage import Storage
 
@@ -185,14 +185,15 @@ class HourlyProvider:
 def sim(tmp_path, monkeypatch):
     provider = HourlyProvider()
     service = MarketService(provider, Storage(tmp_path / "t.db"))
-    cfg = SimConfig(id="test", capital=1000, duration_days=7,
+    cfg = SimConfig(id="test", capital=1000, duration_days=7, models=["gbm", "logit"],
                     universe=[{"symbol": "AAA", "name": "Alpha"}, "BBB", "CCC"])
-    proba = {"p": 0.7}
-    monkeypatch.setattr(engine, "predict", lambda model, rows: np.full(len(rows), proba["p"]))
+    proba = {"gbm": 0.7, "logit": 0.5}
+    # Probabilité imposée par modèle : le pipeline de la régression logistique a des « steps ».
+    monkeypatch.setattr(engine, "predict",
+                        lambda model, rows: np.full(len(rows), proba["logit" if hasattr(model, "steps") else "gbm"]))
 
-    def step(at, p=None):
-        if p is not None:
-            proba["p"] = p
+    def step(at, **p):
+        proba.update(p)
         provider.now = at
         return run_step(service, cfg, tmp_path / "state", site_dir=tmp_path / "site", now=at)
 
@@ -200,47 +201,60 @@ def sim(tmp_path, monkeypatch):
     service.storage.close()
 
 
+def agent(summary, agent_id):
+    return next(a for a in summary["agents"] if a["id"] == agent_id)
+
+
 def test_engine_full_week(sim):
     step, provider, tmp = sim
 
-    # 1. Démarrage : référence investie à parts égales, première décision, achats.
-    s = step(T0, p=0.7)
+    # 1. Démarrage : référence investie à parts égales ; le gradient boosting achète, la logistique attend.
+    s = step(T0, gbm=0.7, logit=0.5)
     assert s["status"] == "running" and s["decisions"] == 1 and s["errors"] == []
     assert s["start"] == T0 and s["end"] == T0 + 7 * DAY
-    assert s["trades_count"] == 3 and {t["side"] for t in s["trades"]} == {"buy"}
-    assert s["cash"] == pytest.approx(1000 - 3 * 250 * 1.001, rel=1e-6)
-    assert {p["symbol"] for p in s["positions"]} == {"AAA", "BBB", "CCC"}
-    assert sum(p["weight"] for p in s["positions"]) == pytest.approx(0.75, abs=0.01)
-    assert s["benchmark_equity"] == pytest.approx(1000 / 1.001, rel=1e-3)
-    assert [i["signal"] for i in s["predictions"]["items"]] == ["achat"] * 3
-    assert s["model"]["rows"] > 500 and s["backtest"] is not None
-    bbb = next(t for t in s["trades"] if t["symbol"] == "BBB")
+    assert [a["id"] for a in s["agents"]] == ["gbm", "logit"] and [a["slot"] for a in s["agents"]] == [0, 1]
+    assert s["curve_columns"] == ["t", "benchmark", "gbm", "logit"] and len(s["equity_curve"][0]) == 4
+    gbm, logit = agent(s, "gbm"), agent(s, "logit")
+    assert gbm["trades_count"] == 3 and {t["side"] for t in gbm["trades"]} == {"buy"}
+    assert gbm["cash"] == pytest.approx(1000 - 3 * 250 * 1.001, rel=1e-6)
+    assert {p["symbol"] for p in gbm["positions"]} == {"AAA", "BBB", "CCC"}
+    assert sum(p["weight"] for p in gbm["positions"]) == pytest.approx(0.75, abs=0.01)
+    assert [i["signal"] for i in gbm["predictions"]["items"]] == ["achat"] * 3
+    assert logit["trades_count"] == 0 and logit["cash"] == 1000
+    assert [i["signal"] for i in logit["predictions"]["items"]] == ["neutre"] * 3
+    assert (logit["rank"], gbm["rank"]) == (1, 2)  # sans frais payés, la logistique est devant
+    assert s["benchmark"]["equity"] == pytest.approx(1000 / 1.001, rel=1e-3)
+    assert gbm["backtest"] is not None and logit["backtest"] is not None and gbm["test"]["rows"] > 0
+    assert s["data"]["rows"] > 500 and s["data"]["symbols"] == 3
+    bbb = next(t for t in gbm["trades"] if t["symbol"] == "BBB")
     assert bbb["currency"] == "USD" and bbb["value_eur"] == pytest.approx(250)
     site = json.loads((tmp / "site" / "data" / "sim" / "summary.json").read_text(encoding="utf-8"))
-    assert site["generated_at"] == T0 and site["equity"] == pytest.approx(s["equity"])
+    assert site["generated_at"] == T0 and agent(site, "gbm")["equity"] == pytest.approx(gbm["equity"])
 
     # 2. Dix minutes plus tard : pas de nouvelle décision, seulement un point de valorisation.
     s = step(T0 + 600)
     assert s["decisions"] == 1 and len(s["equity_curve"]) == 2
 
     # 3. Une heure plus tard, signal de vente, mais positions trop récentes : on garde.
-    s = step(T0 + 61 * 60, p=0.3)
-    assert s["decisions"] == 2 and s["trades_count"] == 3
+    s = step(T0 + 61 * 60, gbm=0.3)
+    assert s["decisions"] == 2 and agent(s, "gbm")["trades_count"] == 3
 
     # 4. Le soir, marché fermé : pas de décision.
     s = step(T0 + 8 * HOUR)
     assert s["decisions"] == 2
 
-    # 5. Le lendemain matin : sortie de toutes les positions ; une prédiction a pu être vérifiée.
-    s = step(T0 + DAY, p=0.3)
-    assert s["decisions"] == 3 and s["trades_count"] == 6 and s["positions"] == []
-    assert s["cash"] == pytest.approx(s["equity"], abs=0.01)
+    # 5. Le lendemain matin : le gradient boosting sort de tout, la logistique achète.
+    s = step(T0 + DAY, gbm=0.3, logit=0.7)
+    gbm, logit = agent(s, "gbm"), agent(s, "logit")
+    assert s["decisions"] == 3 and gbm["trades_count"] == 6 and gbm["positions"] == []
+    assert gbm["cash"] == pytest.approx(gbm["equity"], abs=0.01)
+    assert logit["trades_count"] == 3 and len(logit["positions"]) == 3
     # Seules les prédictions de mercredi 08:00 ont leur bougie d'arrivée (jeudi 08:00) terminée.
-    assert s["accuracy"]["resolved"] == 3 and s["accuracy"]["pending"] == 6
+    assert gbm["accuracy"]["resolved"] == 3 and gbm["accuracy"]["pending"] == 6
 
-    # 6. Après la fin prévue : simulation terminée, plus aucun ordre.
-    s = step(T0 + 7 * DAY + HOUR, p=0.9)
-    assert s["status"] == "finished" and s["trades_count"] == 6
+    # 6. Après la fin prévue : compétition terminée, plus aucun ordre.
+    s = step(T0 + 7 * DAY + HOUR, gbm=0.9, logit=0.9)
+    assert s["status"] == "finished" and agent(s, "gbm")["trades_count"] == 6
 
     # 7. Ensuite le résumé est figé : aucune donnée n'est retéléchargée.
     calls = len(provider.calls)
@@ -248,11 +262,43 @@ def test_engine_full_week(sim):
     assert again == s and len(provider.calls) == calls
 
 
-def test_engine_restarts_when_id_changes(sim):
+def test_a_failing_model_does_not_stop_the_others(sim, monkeypatch):
     step, provider, tmp = sim
+    real_train = engine.train
+
+    def train(data, kind):
+        if kind == "logit":
+            raise RuntimeError("panne simulée")
+        return real_train(data, kind)
+
+    monkeypatch.setattr(engine, "train", train)
+    s = step(T0, gbm=0.7)
+    assert agent(s, "gbm")["trades_count"] == 3 and agent(s, "logit")["trades_count"] == 0
+    assert [(e["agent"], e["error"]) for e in s["errors"]] == [("logit", "panne simulée")]
+
+
+def test_engine_restarts_when_id_or_version_changes(sim):
+    step, provider, tmp = sim
+    path = tmp / "state" / "state.json"
     step(T0)
-    state = json.loads((tmp / "state" / "state.json").read_text(encoding="utf-8"))
-    state["id"] = "ancienne"
-    (tmp / "state" / "state.json").write_text(json.dumps(state), encoding="utf-8")
-    s = step(T0 + 600)
-    assert s["id"] == "test" and s["start"] == T0 + 600 and s["decisions"] == 1
+    for change in ({"id": "ancienne"}, {"version": 1}):
+        state = json.loads(path.read_text(encoding="utf-8"))
+        state.update(change)
+        path.write_text(json.dumps(state), encoding="utf-8")
+        s = step(T0 + 600)
+        assert s["id"] == "test" and s["start"] == T0 + 600 and s["decisions"] == 1
+
+
+def test_config_rejects_unknown_models():
+    with pytest.raises(ValueError):
+        SimConfig(models=["gbm", "astrologie"])
+    with pytest.raises(ValueError):
+        SimConfig(models=["gbm", "gbm"])
+
+
+@pytest.mark.parametrize("kind", list(MODELS))
+def test_every_model_trains_and_handles_missing_values(kind):
+    data = build_dataset({s: synthetic_bars(i, T0) for i, s in enumerate("ABC")})
+    data.loc[data.index[::50], "rsi14"] = np.nan  # valeurs manquantes : imputées (ou gérées nativement)
+    p = predict(train(data, kind), latest_rows(data, T0))
+    assert len(p) == 3 and np.all((p >= 0) & (p <= 1))

@@ -284,15 +284,12 @@ button, select, input { font: inherit; color: inherit; }
 .nav a[aria-current="page"] { background: var(--text-primary); color: var(--surface-1); }
 
 /* ---- Simulation ------------------------------------------------------------------ */
-#simBody { display: grid; gap: 12px; }
+#simBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }  /* les tableaux larges défilent dans leur cadre */
+#simBody > *, .sim-grid > * { min-width: 0; }
 .sim-msg { margin: 0; padding: 32px 20px; text-align: center; color: var(--text-secondary); }
 .panel h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
 .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .panel-title h2 { margin: 0; }
-.sim-hero { display: grid; grid-template-columns: minmax(260px, auto) 1fr; gap: 24px; align-items: center; }
-.sim-hero-main p { margin: 0; }
-.sim-hero-main #vsBench { margin-top: 6px; }
-#vsBench span { font-weight: 600; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .tile { padding: 10px 12px; border-radius: 8px; background: var(--surface-2); min-width: 0; }
 .tile p { margin: 0; }
@@ -300,9 +297,33 @@ button, select, input { font: inherit; color: inherit; }
 .tile-value { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px !important; }
 .tile-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px !important; }
 .sim-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.panel-title p { margin: 0; }
+.headline { margin: 0 0 12px; font-size: 15px; line-height: 1.5; }
+.headline .line-key { width: 16px; height: 3px; vertical-align: middle; }
+.board td.rank { font-weight: 600; text-align: left; width: 48px; }
+.board th:nth-child(2), .board td:nth-child(2) { text-align: left; }
+.board th:first-child { width: 48px; }
+.cell-model { display: inline-flex; align-items: center; gap: 10px; text-align: left; }
+.cell-model .line-key { width: 16px; height: 3px; flex: none; }
+.board .cell-sub { white-space: normal; max-width: 360px; }
+.link-btn { border: 0; background: none; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; cursor: pointer; }
+.link-btn:hover .cell-name { text-decoration: underline; }
+.board tr.selected { background: var(--surface-2); }
+.board tr.selected td.rank { box-shadow: inset 3px 0 0 var(--text-primary); }
+.ref-row td { color: var(--text-secondary); }
+.ref-row td.up, .ref-row td.down { font-weight: 400; }
+.agent-tabs { flex-wrap: wrap; }
+.agent-tabs button { display: inline-flex; align-items: center; gap: 8px; }
+.agent-tabs .line-key { width: 14px; height: 3px; }
+.agent-desc { margin: 0 0 12px; }
+#agentTiles { margin-bottom: 16px; }
+.sub-title { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.detail-grid { margin-bottom: 16px; }
+.detail-grid #predMeta { margin: -4px 0 8px; }
+.table-note { margin: 8px 0 0; }
 .sim-chart { height: 360px; }
 .bt-chart { height: 220px; margin: 8px 0 12px; }
-#btMeta, #predMeta { margin: -4px 0 10px; }
+#btMeta { margin: -4px 0 10px; }
 .table-wrap.tall { max-height: 420px; }
 .cell-name { display: block; font-weight: 500; }
 .cell-sub { display: block; font-size: 12px; color: var(--text-secondary); }
@@ -310,9 +331,10 @@ button, select, input { font: inherit; color: inherit; }
 .data-table td.reason { text-align: left; white-space: normal; min-width: 220px; color: var(--text-secondary); }
 .data-table td.empty { text-align: center; color: var(--text-secondary); padding: 20px 12px; white-space: normal; }
 .data-table td.up, .data-table td.down { font-weight: 600; }
-.rules { margin: 16px 0 0; padding-left: 18px; color: var(--text-secondary); line-height: 1.55; }
+.rules { margin: 0; padding-left: 18px; color: var(--text-secondary); line-height: 1.55; }
 .rules li + li { margin-top: 4px; }
+@media (max-width: 600px) { .board .cell-sub { display: none; } }
 @media (max-width: 980px) {
-  .sim-hero, .sim-grid { grid-template-columns: 1fr; }
+  .sim-grid { grid-template-columns: 1fr; }
   .topbar { flex-wrap: wrap; }
 }

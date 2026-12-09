@@ -1,9 +1,16 @@
 {
-  "id": "semaine-1",
+  "id": "competition-1",
   "capital": 1000,
   "duration_days": 7,
   "decision_minutes": 60,
   "universe": "watchlist",
+  "models": [
+    "gbm",
+    "logit",
+    "forest",
+    "mlp",
+    "knn"
+  ],
   "strategy": {
     "enter": 0.55,
     "exit": 0.48,
