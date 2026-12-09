@@ -38,13 +38,17 @@ def _write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+PAGES = ("index.html", "simulation.html")
+
+
 def _copy_frontend(out: Path) -> None:
-    shutil.copytree(STATIC_DIR, out / "static", ignore=shutil.ignore_patterns("index.html"))
-    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    shutil.copytree(STATIC_DIR, out / "static", ignore=shutil.ignore_patterns(*PAGES))
     marker = '<html lang="fr">'
-    if marker not in html:
-        raise RuntimeError("index.html : balise <html lang=\"fr\"> introuvable")
-    (out / "index.html").write_text(html.replace(marker, '<html lang="fr" data-mode="static">', 1), encoding="utf-8")
+    for page in PAGES:
+        html = (STATIC_DIR / page).read_text(encoding="utf-8")
+        if marker not in html:
+            raise RuntimeError(f"{page} : balise <html lang=\"fr\"> introuvable")
+        (out / page).write_text(html.replace(marker, '<html lang="fr" data-mode="static">', 1), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages : servir les fichiers tels quels
 
 

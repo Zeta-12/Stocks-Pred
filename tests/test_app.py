@@ -230,3 +230,10 @@ def test_prune_bars(tmp_path):
     s.save_bars("X", "1m", [{"t": 10, "c": 1.0}, {"t": 20, "c": 2.0}])
     assert s.prune_bars("1m", 15) == 1
     assert [b["t"] for b in s.load_bars("X", "1m")] == [20]
+
+
+def test_simulation_page_is_served(client):
+    r = client.get("/simulation.html")
+    assert r.status_code == 200 and "static/sim.js" in r.text
+    assert client.get("/data/sim/summary.json").status_code in (200, 404)
+    assert client.get("/data/sim/state.json").status_code == 404

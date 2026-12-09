@@ -159,4 +159,18 @@ def create_app(settings: Settings | None = None, provider: Provider | None = Non
     def index():
         return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
+    # -- simulation de trading (résumé écrit par « python -m stockpred simulate ») -------
+    @app.get("/simulation.html", include_in_schema=False)
+    def simulation_page():
+        return FileResponse(STATIC_DIR / "simulation.html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/data/sim/summary.json", include_in_schema=False)
+    def simulation_summary():
+        from .sim.engine import DEFAULT_STATE_DIR
+
+        path = DEFAULT_STATE_DIR / "summary.json"
+        if not path.exists():
+            raise HTTPException(404, "Aucune simulation locale : lancez « python -m stockpred simulate ».")
+        return FileResponse(path, headers={"Cache-Control": "no-cache"})
+
     return app

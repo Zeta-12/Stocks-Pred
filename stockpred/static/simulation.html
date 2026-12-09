@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulation de trading · Stocks Pred</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M6 22l6-7 5 4 9-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="static/app.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Simulation de trading</h1>
+      <p class="sub" id="subtitle">Un modèle d'apprentissage gère un portefeuille fictif et tente de battre le marché</p>
+    </div>
+    <div class="topbar-right">
+      <nav class="nav" aria-label="Pages">
+        <a href="./">Marchés</a>
+        <a href="simulation.html" aria-current="page">Simulation IA</a>
+      </nav>
+      <div id="simStatus" class="conn" role="status" aria-live="polite">
+        <span class="conn-dot" aria-hidden="true"></span><span class="conn-label">Chargement…</span>
+      </div>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Basculer thème clair / sombre" title="Thème clair / sombre">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18V3z"/><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p id="simMsg" class="panel sim-msg" hidden></p>
+
+  <div id="simBody">
+    <section class="panel sim-hero" aria-labelledby="heroLabel">
+      <div class="sim-hero-main">
+        <p id="heroLabel" class="muted small">Valeur du portefeuille de l'IA</p>
+        <div class="hero-line">
+          <span id="equity" class="hero">—</span>
+          <span id="equityDelta" class="delta"></span>
+        </div>
+        <p id="vsBench" class="small"></p>
+      </div>
+      <div id="tiles" class="tiles"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <h2>Évolution du portefeuille</h2>
+        <div id="curveLegend" class="legend" role="list"></div>
+      </div>
+      <div id="curveWrap" class="chart-wrap sim-chart">
+        <div id="curve" class="chart"></div>
+        <div id="curveTip" class="tooltip" hidden></div>
+        <div id="curveMsg" class="chart-msg" hidden></div>
+      </div>
+    </section>
+
+    <div class="sim-grid">
+      <section class="panel">
+        <h2>Positions</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th scope="col">Actif</th><th scope="col">Valeur</th><th scope="col">+/- latent</th><th scope="col">Poids</th><th scope="col">Cours</th></tr></thead>
+            <tbody id="positions"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Dernières prédictions</h2>
+        <p id="predMeta" class="muted small"></p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th scope="col">Actif</th><th scope="col">Proba. de hausse</th><th scope="col">Signal</th><th scope="col">Marché</th></tr></thead>
+            <tbody id="predictions"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Journal des ordres</h2>
+      <div class="table-wrap tall">
+        <table class="data-table trades-table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Ordre</th><th scope="col">Actif</th><th scope="col">Montant</th><th scope="col">Cours</th><th scope="col">Frais</th><th scope="col">Raison</th></tr></thead>
+          <tbody id="trades"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="sim-grid">
+      <section class="panel">
+        <h2>Le modèle et ses règles</h2>
+        <dl id="modelInfo" class="stats"></dl>
+        <ul id="rules" class="rules small"></ul>
+      </section>
+      <section class="panel">
+        <h2>Backtest</h2>
+        <p id="btMeta" class="muted small"></p>
+        <div id="btLegend" class="legend" role="list"></div>
+        <div id="btWrap" class="chart-wrap bt-chart">
+          <div id="btChart" class="chart"></div>
+          <div id="btTip" class="tooltip" hidden></div>
+        </div>
+        <dl id="btInfo" class="stats"></dl>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot">
+    Simulation avec de l'argent fictif, menée à titre d'expérience : ce n'est pas un conseil en investissement.
+    Cours Yahoo Finance (certaines places différées d'environ 15 minutes), frais de courtage simulés,
+    conversion des devises au taux du moment. Graphiques : <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts</a>.
+  </footer>
+</div>
+
+<script src="static/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="static/sim.js"></script>
+</body>
+</html>
