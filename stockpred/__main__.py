@@ -1,0 +1,162 @@
+"""Ligne de commande.
+
+    python -m stockpred serve                 # interface web sur http://127.0.0.1:8000
+    python -m stockpred quote ^FCHI AAPL      # cours actuels
+    python -m stockpred history ^FCHI -r 5y   # télécharge et stocke l'historique
+    python -m stockpred history MC.PA -r 1y --csv lvmh.csv
+    python -m stockpred watchlist add AIR.PA  # gère la liste de suivi
+    python -m stockpred db                    # contenu de la base locale
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+import webbrowser
+from datetime import datetime
+from pathlib import Path
+
+from .config import RANGES, Settings
+
+
+def _fmt(value, digits=2) -> str:
+    if value is None:
+        return "—"
+    return f"{value:,.{digits}f}".replace(",", " ")
+
+
+def _service(settings: Settings):
+    from .provider import YahooProvider
+    from .service import MarketService
+    from .storage import Storage
+
+    return MarketService(YahooProvider(), Storage(settings.db_path))
+
+
+def cmd_serve(args, settings: Settings) -> None:
+    import uvicorn
+
+    from .server import create_app
+
+    settings.poll_interval = args.poll
+    settings.stream = not args.no_stream
+    url = f"http://{args.host}:{args.port}"
+    print(f"Interface : {url}   (Ctrl+C pour arrêter)")
+    if args.open:
+        import threading
+
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+    uvicorn.run(create_app(settings), host=args.host, port=args.port, log_level="warning")
+
+
+def cmd_quote(args, settings: Settings) -> None:
+    svc = _service(settings)
+    for raw in args.symbols:
+        try:
+            q = svc.refresh_quote(raw.upper())
+        except Exception as exc:
+            print(f"{raw:<10} erreur : {exc}")
+            continue
+        pct = q.get("change_pct")
+        when = datetime.fromtimestamp(q["market_time"]).strftime("%d/%m %H:%M") if q.get("market_time") else "—"
+        state = "ouvert" if q.get("market_state") == "open" else "fermé"
+        print(f"{q['symbol']:<10} {q['short_name'][:28]:<28} {_fmt(q['price'], q.get('price_hint', 2)):>14} "
+              f"{q.get('currency') or '':<4} {(f'{pct:+.2f} %' if pct is not None else '—'):>9}  {when}  {state}")
+
+
+def cmd_history(args, settings: Settings) -> None:
+    svc = _service(settings)
+    data = svc.history(args.symbol, args.range, force=True)
+    bars = data["bars"]
+    first, last = bars[0], bars[-1]
+    perf = (last["c"] / first["c"] - 1) * 100 if first["c"] else 0
+    fmt = "%d/%m/%Y" if data["interval"] in ("1d", "1wk", "1mo") else "%d/%m/%Y %H:%M"
+    print(f"{data['symbol']} — {data['meta'].get('name')} — {len(bars)} bougies {data['interval']} "
+          f"stockées dans {settings.db_path}")
+    print(f"  du {datetime.fromtimestamp(first['t']).strftime(fmt)} ({_fmt(first['c'])}) "
+          f"au {datetime.fromtimestamp(last['t']).strftime(fmt)} ({_fmt(last['c'])}) : {perf:+.2f} %")
+    if args.csv:
+        Path(args.csv).write_text(svc.history_csv(args.symbol, args.range), encoding="utf-8")
+        print(f"  CSV écrit : {args.csv}")
+
+
+def cmd_watchlist(args, settings: Settings) -> None:
+    from .storage import Storage
+
+    if args.action == "list":
+        for w in Storage(settings.db_path).watchlist():
+            print(f"{w['symbol']:<12} {w['name'] or ''}")
+    elif args.action == "add":
+        svc = _service(settings)
+        for raw in args.symbols:
+            try:
+                q = svc.add_to_watchlist(raw)
+                print(f"Ajouté : {q['symbol']} ({q['short_name']})")
+            except FileExistsError:
+                print(f"Déjà suivi : {raw}")
+            except Exception as exc:
+                print(f"Impossible d'ajouter {raw} : {exc}")
+    elif args.action == "remove":
+        store = Storage(settings.db_path)
+        for raw in args.symbols:
+            print(("Retiré : " if store.remove_symbol(raw.upper()) else "Absent : ") + raw.upper())
+
+
+def cmd_db(args, settings: Settings) -> None:
+    from .storage import Storage
+
+    rows = Storage(settings.db_path).bar_stats()
+    if not rows:
+        print("Base vide.")
+    for r in rows:
+        first = time.strftime("%d/%m/%Y", time.localtime(r["first"]))
+        last = time.strftime("%d/%m/%Y %H:%M", time.localtime(r["last"]))
+        print(f"{r['symbol']:<12} {r['interval']:<4} {r['n']:>7} bougies   {first} → {last}")
+
+
+def main(argv: list[str] | None = None) -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    parser = argparse.ArgumentParser(prog="stockpred", description="Cours de bourse : récupération, historique, interface web en direct.")
+    parser.add_argument("--db", type=Path, help="chemin de la base SQLite (défaut : data/stocks.db)")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("serve", help="lance l'interface web en direct")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--poll", type=float, default=Settings().poll_interval, help="intervalle de polling en secondes (défaut 30)")
+    p.add_argument("--no-stream", action="store_true", help="désactive le flux temps réel Yahoo (polling seul)")
+    p.add_argument("--open", action="store_true", help="ouvre le navigateur")
+    p.set_defaults(func=cmd_serve)
+
+    p = sub.add_parser("quote", help="affiche les cours actuels")
+    p.add_argument("symbols", nargs="+")
+    p.set_defaults(func=cmd_quote)
+
+    p = sub.add_parser("history", help="télécharge et stocke l'historique")
+    p.add_argument("symbol")
+    p.add_argument("-r", "--range", default="1y", choices=list(RANGES))
+    p.add_argument("--csv", help="exporte aussi en CSV")
+    p.set_defaults(func=cmd_history)
+
+    p = sub.add_parser("watchlist", help="gère la liste de suivi")
+    p.add_argument("action", choices=["list", "add", "remove"])
+    p.add_argument("symbols", nargs="*")
+    p.set_defaults(func=cmd_watchlist)
+
+    p = sub.add_parser("db", help="résume l'historique stocké localement")
+    p.set_defaults(func=cmd_db)
+
+    args = parser.parse_args(argv)
+    settings = Settings()
+    if args.db:
+        settings.db_path = args.db
+    try:
+        args.func(args, settings)
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

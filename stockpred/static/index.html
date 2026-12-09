@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marchés en direct · Stocks Pred</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M6 22l6-7 5 4 9-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Marchés en direct</h1>
+      <p class="sub">Indices et actions · cours, historique, temps réel</p>
+    </div>
+    <div class="topbar-right">
+      <div id="conn" class="conn" role="status" aria-live="polite">
+        <span class="conn-dot" aria-hidden="true"></span><span class="conn-label">Connexion…</span>
+      </div>
+      <time id="clock" class="clock"></time>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Basculer thème clair / sombre" title="Thème clair / sombre">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18V3z"/><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="watchlist" aria-label="Liste de suivi">
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <div class="toolbar">
+    <div id="ranges" class="seg" role="radiogroup" aria-label="Période">
+      <button type="button" role="radio" data-range="1d" title="Séance du jour (1 min)">1 J</button>
+      <button type="button" role="radio" data-range="5d" title="5 jours (15 min)">5 J</button>
+      <button type="button" role="radio" data-range="1mo" title="1 mois (1 h)">1 M</button>
+      <button type="button" role="radio" data-range="6mo" title="6 mois (quotidien)">6 M</button>
+      <button type="button" role="radio" data-range="ytd" title="Depuis le 1er janvier">YTD</button>
+      <button type="button" role="radio" data-range="1y" title="1 an (quotidien)">1 A</button>
+      <button type="button" role="radio" data-range="5y" title="5 ans (hebdomadaire)">5 A</button>
+      <button type="button" role="radio" data-range="max" title="Tout l'historique (mensuel)">Max</button>
+    </div>
+    <div id="views" class="seg" role="tablist" aria-label="Vue">
+      <button type="button" role="tab" data-view="price">Cours</button>
+      <button type="button" role="tab" data-view="compare">Comparaison</button>
+      <button type="button" role="tab" data-view="table">Tableau</button>
+    </div>
+    <div class="spacer"></div>
+    <a id="csvLink" class="btn ghost" href="#" download>Exporter CSV</a>
+  </div>
+
+  <main class="main">
+    <section class="panel chart-panel" aria-labelledby="selName">
+      <div class="panel-head">
+        <div class="sym-line">
+          <h2 id="selName">—</h2>
+          <span id="selMeta" class="muted"></span>
+        </div>
+        <div class="hero-line">
+          <span id="selPrice" class="hero">—</span>
+          <span id="selUnit" class="unit"></span>
+          <span id="selDelta" class="delta"></span>
+          <span id="selState" class="state"></span>
+        </div>
+        <p id="rangePerf" class="muted small"></p>
+      </div>
+
+      <div id="compareBar" class="compare-bar" hidden>
+        <p class="muted small">Variation en % depuis le début de la période (clôture de la veille pour 1 J). Jusqu'à 8 séries.</p>
+        <div id="legend" class="legend" role="list"></div>
+        <label class="add-compare">
+          <span class="visually-hidden">Ajouter à la comparaison</span>
+          <select id="compareAdd"></select>
+        </label>
+      </div>
+
+      <div id="chartWrap" class="chart-wrap">
+        <div id="chart" class="chart"></div>
+        <div id="tooltip" class="tooltip" hidden></div>
+        <div id="chartMsg" class="chart-msg" hidden></div>
+      </div>
+
+      <div id="tableWrap" class="table-wrap" hidden>
+        <table class="data-table">
+          <caption id="tableCaption" class="visually-hidden"></caption>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Ouverture</th><th scope="col">Plus haut</th><th scope="col">Plus bas</th><th scope="col">Clôture</th><th scope="col">Var.</th><th scope="col">Volume</th></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="panel stats-panel" aria-label="Détails de la séance">
+      <h3>Séance</h3>
+      <dl id="stats" class="stats"></dl>
+      <h3>Données</h3>
+      <dl id="dataInfo" class="stats"></dl>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    Source : Yahoo Finance (via yfinance). Certaines places sont différées d'environ 15 minutes. Historique conservé localement en SQLite.
+    Graphiques : <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts</a>.
+  </footer>
+</div>
+
+<dialog id="addDialog" class="dialog" aria-labelledby="addTitle">
+  <form method="dialog" class="dialog-head">
+    <h2 id="addTitle">Ajouter un symbole</h2>
+    <button class="icon-btn" value="cancel" aria-label="Fermer">✕</button>
+  </form>
+  <label class="search-label" for="searchInput">Nom ou symbole (ex. « TotalEnergies », « ^IBEX », « NVDA »)</label>
+  <input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Rechercher…">
+  <p id="searchMsg" class="muted small" role="status" aria-live="polite"></p>
+  <ul id="searchResults" class="search-results"></ul>
+</dialog>
+
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
