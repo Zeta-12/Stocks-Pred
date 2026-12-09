@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Simulation de trading · Stocks Pred</title>
+  <title>Compétition de modèles d'IA · Stocks Pred</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M6 22l6-7 5 4 9-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="static/app.css">
   <script>
@@ -17,8 +17,8 @@
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <h1>Simulation de trading</h1>
-      <p class="sub" id="subtitle">Un modèle d'apprentissage gère un portefeuille fictif et tente de battre le marché</p>
+      <h1>Compétition de modèles d'IA</h1>
+      <p class="sub" id="subtitle">Cinq modèles d'apprentissage gèrent chacun un portefeuille fictif, avec les mêmes règles</p>
     </div>
     <div class="topbar-right">
       <nav class="nav" aria-label="Pages">
@@ -37,21 +37,27 @@
   <p id="simMsg" class="panel sim-msg" hidden></p>
 
   <div id="simBody">
-    <section class="panel sim-hero" aria-labelledby="heroLabel">
-      <div class="sim-hero-main">
-        <p id="heroLabel" class="muted small">Valeur du portefeuille de l'IA</p>
-        <div class="hero-line">
-          <span id="equity" class="hero">—</span>
-          <span id="equityDelta" class="delta"></span>
-        </div>
-        <p id="vsBench" class="small"></p>
+    <section class="panel" aria-labelledby="boardTitle">
+      <div class="panel-title">
+        <h2 id="boardTitle">Classement</h2>
+        <p id="boardMeta" class="muted small"></p>
       </div>
-      <div id="tiles" class="tiles"></div>
+      <p id="headline" class="headline"></p>
+      <div class="table-wrap">
+        <table class="data-table board">
+          <thead><tr>
+            <th scope="col">Rang</th><th scope="col">Modèle</th><th scope="col">Valeur</th><th scope="col">Performance</th>
+            <th scope="col">Écart à la référence</th><th scope="col">Investi</th><th scope="col">Ordres</th>
+            <th scope="col">Frais</th><th scope="col">Prédictions justes</th>
+          </tr></thead>
+          <tbody id="board"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="panel">
       <div class="panel-title">
-        <h2>Évolution du portefeuille</h2>
+        <h2>Évolution des portefeuilles</h2>
         <div id="curveLegend" class="legend" role="list"></div>
       </div>
       <div id="curveWrap" class="chart-wrap sim-chart">
@@ -61,30 +67,35 @@
       </div>
     </section>
 
-    <div class="sim-grid">
-      <section class="panel">
-        <h2>Positions</h2>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th scope="col">Actif</th><th scope="col">Valeur</th><th scope="col">+/- latent</th><th scope="col">Poids</th><th scope="col">Cours</th></tr></thead>
-            <tbody id="positions"></tbody>
-          </table>
+    <section id="detail" class="panel" aria-labelledby="detailTitle">
+      <div class="panel-title">
+        <h2 id="detailTitle">Détail par modèle</h2>
+        <div id="agentTabs" class="seg agent-tabs" role="tablist" aria-label="Modèle"></div>
+      </div>
+      <p id="agentDesc" class="muted small agent-desc"></p>
+      <div id="agentTiles" class="tiles"></div>
+      <div class="sim-grid detail-grid">
+        <div>
+          <h3 class="sub-title">Positions</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">Actif</th><th scope="col">Valeur</th><th scope="col">+/- latent</th><th scope="col">Poids</th><th scope="col">Cours</th></tr></thead>
+              <tbody id="positions"></tbody>
+            </table>
+          </div>
         </div>
-      </section>
-      <section class="panel">
-        <h2>Dernières prédictions</h2>
-        <p id="predMeta" class="muted small"></p>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th scope="col">Actif</th><th scope="col">Proba. de hausse</th><th scope="col">Signal</th><th scope="col">Marché</th></tr></thead>
-            <tbody id="predictions"></tbody>
-          </table>
+        <div>
+          <h3 class="sub-title">Dernières prédictions</h3>
+          <p id="predMeta" class="muted small"></p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">Actif</th><th scope="col">Proba. de hausse</th><th scope="col">Signal</th><th scope="col">Marché</th></tr></thead>
+              <tbody id="predictions"></tbody>
+            </table>
+          </div>
         </div>
-      </section>
-    </div>
-
-    <section class="panel">
-      <h2>Journal des ordres</h2>
+      </div>
+      <h3 class="sub-title">Journal des ordres</h3>
       <div class="table-wrap tall">
         <table class="data-table trades-table">
           <thead><tr><th scope="col">Date</th><th scope="col">Ordre</th><th scope="col">Actif</th><th scope="col">Montant</th><th scope="col">Cours</th><th scope="col">Frais</th><th scope="col">Raison</th></tr></thead>
@@ -93,23 +104,41 @@
       </div>
     </section>
 
-    <div class="sim-grid">
-      <section class="panel">
-        <h2>Le modèle et ses règles</h2>
-        <dl id="modelInfo" class="stats"></dl>
-        <ul id="rules" class="rules small"></ul>
-      </section>
-      <section class="panel">
-        <h2>Backtest</h2>
-        <p id="btMeta" class="muted small"></p>
+    <section class="panel" aria-labelledby="btTitle">
+      <div class="panel-title">
+        <h2 id="btTitle">Sur l'historique (backtest)</h2>
         <div id="btLegend" class="legend" role="list"></div>
-        <div id="btWrap" class="chart-wrap bt-chart">
-          <div id="btChart" class="chart"></div>
-          <div id="btTip" class="tooltip" hidden></div>
-        </div>
-        <dl id="btInfo" class="stats"></dl>
-      </section>
-    </div>
+      </div>
+      <p id="btMeta" class="muted small"></p>
+      <div id="btWrap" class="chart-wrap bt-chart">
+        <div id="btChart" class="chart"></div>
+        <div id="btTip" class="tooltip" hidden></div>
+        <div id="btMsg" class="chart-msg" hidden></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table bt-table">
+          <thead><tr>
+            <th scope="col">Modèle</th><th scope="col">Valeur finale</th><th scope="col">Performance</th>
+            <th scope="col">Écart à la référence</th><th scope="col">Pire baisse</th><th scope="col">Ordres</th>
+            <th scope="col">Frais</th><th scope="col">Prédictions justes</th><th scope="col">AUC</th>
+          </tr></thead>
+          <tbody id="btTable"></tbody>
+        </table>
+      </div>
+      <p class="muted small table-note">Prédictions justes : part des hausses et baisses correctement annoncées sur la période de test.
+        AUC : capacité à classer les situations de la plus à la moins favorable (0,5 = hasard, 1 = parfait).</p>
+    </section>
+
+    <section class="panel sim-grid" aria-labelledby="rulesTitle">
+      <div>
+        <h2 id="rulesTitle">Les règles du jeu</h2>
+        <ul id="rules" class="rules small"></ul>
+      </div>
+      <div>
+        <h2>Ce que voient les modèles</h2>
+        <dl id="dataInfo" class="stats"></dl>
+      </div>
+    </section>
   </div>
 
   <footer class="foot">

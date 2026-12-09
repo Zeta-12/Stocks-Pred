@@ -54,7 +54,7 @@ def compute_features(df: pd.DataFrame) -> pd.DataFrame:
     ts = pd.to_datetime(out["t"], unit="s", utc=True)
     out["bar_of_day"] = ts.groupby(ts.dt.date).cumcount().to_numpy()
     out["dow"] = ts.dt.day_of_week.to_numpy()
-    return out
+    return out.replace([np.inf, -np.inf], np.nan)  # cours nul ou figé : valeur manquante plutôt qu'infinie
 
 
 def add_label(feat: pd.DataFrame, horizon: int = HORIZON) -> pd.DataFrame:
