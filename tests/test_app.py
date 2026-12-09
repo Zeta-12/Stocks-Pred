@@ -190,6 +190,7 @@ def test_hub_tick_and_poll_merge(tmp_path, provider):
 # -- version statique (GitHub Pages) ------------------------------------------------------------
 def test_build_static_site(tmp_path, provider):
     import json
+    import re
 
     from stockpred.config import RANGES
     from stockpred.static_site import build_site, safe_name
@@ -200,7 +201,10 @@ def test_build_static_site(tmp_path, provider):
     assert summary["ok"] == 1 and "BADSYM" in summary["errors"] and summary["excluded"] == ["COIN-USD"]
 
     html = (out / "index.html").read_text(encoding="utf-8")
-    assert 'data-mode="static"' in html and 'src="static/app.js"' in html
+    assert 'data-mode="static"' in html and re.search(r'src="static/app\.js\?v=[0-9a-f]{10}"', html)
+    assert re.search(r'href="static/app\.css\?v=[0-9a-f]{10}"', html)
+    sim_html = (out / "simulation.html").read_text(encoding="utf-8")
+    assert re.search(r'src="static/sim\.js\?v=[0-9a-f]{10}"', sim_html) and 'data-mode="static"' in sim_html
     assert (out / "static" / "app.js").exists() and (out / ".nojekyll").exists()
     assert not (out / "static" / "index.html").exists()
 

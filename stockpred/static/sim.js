@@ -6,6 +6,7 @@
   const $ = (sel) => document.querySelector(sel);
   const STATIC = document.documentElement.dataset.mode === "static";
   const REF = "benchmark";
+  const SUMMARY_VERSION = 2;  // format de summary.json lu par ce script
 
   // ---- formats -------------------------------------------------------------------
   const nfCache = new Map();
@@ -471,7 +472,17 @@
       }
       if (!res.ok) throw new Error(`Erreur ${res.status}`);
       const s = await res.json();
-      if (!Array.isArray(s.agents)) {  // résumé d'une version précédente, avant le premier passage de la nouvelle
+      if ((s.version || 0) > SUMMARY_VERSION) {  // la page en cache est plus ancienne que les données
+        const flag = `sim-reload-${s.version}`;
+        if (!sessionStorage.getItem(flag)) {
+          sessionStorage.setItem(flag, "1");
+          location.reload();
+        } else {
+          showMessage("Une nouvelle version de la page est en ligne : rechargez-la (Ctrl+F5).");
+        }
+        return;
+      }
+      if (s.version !== SUMMARY_VERSION || !Array.isArray(s.agents)) {  // résumé d'une version précédente
         showMessage("Nouvelle compétition en préparation : elle démarrera au prochain passage du workflow.");
         return;
       }

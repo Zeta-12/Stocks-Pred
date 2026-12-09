@@ -13,6 +13,7 @@ Un workflow GitHub Actions planifié relance la génération toutes les ~15 min.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -39,6 +40,19 @@ def _write_json(path: Path, data) -> None:
 
 
 PAGES = ("index.html", "simulation.html")
+ASSET_REF = re.compile(r'((?:src|href)=")(static/[^"?#]+)(")')
+
+
+def _fingerprint(html: str, out: Path) -> str:
+    """Ajoute ?v=<empreinte du contenu> aux CSS/JS : GitHub Pages les met en cache 10 min,
+    une nouvelle version ne doit pas être confondue avec l'ancienne."""
+    def repl(m: re.Match) -> str:
+        path = out / m.group(2)
+        if not path.is_file():
+            return m.group(0)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+        return f"{m.group(1)}{m.group(2)}?v={digest}{m.group(3)}"
+    return ASSET_REF.sub(repl, html)
 
 
 def _copy_frontend(out: Path) -> None:
@@ -48,7 +62,8 @@ def _copy_frontend(out: Path) -> None:
         html = (STATIC_DIR / page).read_text(encoding="utf-8")
         if marker not in html:
             raise RuntimeError(f"{page} : balise <html lang=\"fr\"> introuvable")
-        (out / page).write_text(html.replace(marker, '<html lang="fr" data-mode="static">', 1), encoding="utf-8")
+        html = _fingerprint(html.replace(marker, '<html lang="fr" data-mode="static">', 1), out)
+        (out / page).write_text(html, encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages : servir les fichiers tels quels
 
 
