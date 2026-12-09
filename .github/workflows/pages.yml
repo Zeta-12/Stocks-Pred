@@ -1,6 +1,7 @@
 name: Publier la page (GitHub Pages)
 
-# Récupère les cours, génère la version statique de l'interface et la publie.
+# Récupère les cours, génère la version statique de l'interface, fait avancer la
+# simulation de trading d'une étape, puis publie le tout.
 # Horaires cron en UTC. GitHub peut retarder les exécutions planifiées de plusieurs minutes.
 on:
   schedule:
@@ -12,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # pousser l'état de la simulation sur la branche « simulation »
   pages: write
   id-token: write
 
@@ -49,6 +50,57 @@ jobs:
 
       - name: Récupérer les cours et générer le site
         run: python -m stockpred --db .cache/stocks.db build-static --out _site --watchlist watchlist.json
+
+      # L'état de la simulation (portefeuille, ordres, prédictions) est versionné
+      # dans la branche « simulation », à part du code.
+      - name: Chercher l'état de la simulation
+        id: simstate
+        run: |
+          if git ls-remote --exit-code --heads origin simulation > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            mkdir -p sim-state
+          fi
+
+      - name: Récupérer l'état de la simulation
+        if: steps.simstate.outputs.exists == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: simulation
+          path: sim-state
+
+      # Une décision par heure au plus, seulement si un marché est ouvert ; sinon
+      # l'étape se contente de réévaluer le portefeuille.
+      - name: Faire avancer la simulation
+        id: sim
+        continue-on-error: true
+        run: python -m stockpred --db .cache/stocks.db simulate --state sim-state --site _site
+
+      - name: Enregistrer l'état de la simulation
+        if: steps.sim.outcome == 'success'
+        working-directory: sim-state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d .git ] || git init -q -b simulation
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Aucun changement."
+            exit 0
+          fi
+          git commit -q -m "Simulation : étape du $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:simulation
+
+      - name: Republier le dernier état connu
+        if: steps.sim.outcome != 'success'
+        run: |
+          if [ -f sim-state/summary.json ]; then
+            mkdir -p _site/data/sim
+            cp sim-state/summary.json _site/data/sim/summary.json
+          fi
 
       - name: Sauvegarder l'historique
         if: always()

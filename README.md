@@ -88,6 +88,52 @@ activité : un commit ou un lancement manuel les réactive.
 
 Génération locale : `python -m stockpred build-static --out _site`, puis servir le dossier `_site`.
 
+## Simulation de trading (IA)
+
+Une expérience : une IA reçoit **1 000 € fictifs** et gère seule un portefeuille pendant **7 jours**, sur les actifs
+de [watchlist.json](watchlist.json). Résultats en ligne : <https://zeta-12.github.io/Stocks-Pred/simulation.html>.
+
+**Le modèle.** À chaque décision, un modèle de gradient boosting (scikit-learn) est ré-entraîné sur deux ans de
+bougies horaires de tous les actifs. Il reçoit 17 indicateurs techniques (rendements passés sur 1 h à 2 semaines,
+volatilité, RSI, écart aux moyennes mobiles, heure, jour de la semaine). Il estime la probabilité que chaque cours
+soit plus haut 7 heures de cotation plus tard (environ une séance).
+
+**Les règles** ([simulation.json](simulation.json)) :
+
+- une décision par heure au plus, seulement pour les actifs dont le marché est ouvert ;
+- achat si la probabilité de hausse atteint 55 % ; poids visé = (probabilité − 50 %) × 2, au plus 25 % par actif ;
+- vente de toute la ligne sous 48 %, après au moins 7 h de détention ;
+- pas d'ordre pour un écart inférieur à 5 % du portefeuille ; 0,1 % de frais par ordre ;
+- ni vente à découvert ni levier ; les actifs hors euro sont convertis au taux du moment.
+
+**La référence.** Pour juger l'IA, un second portefeuille achète tous les actifs à parts égales au départ et ne
+bouge plus (« acheter et conserver »). L'IA n'a de mérite que si elle fait mieux que cette référence.
+
+**Le backtest.** La page montre aussi ce qu'auraient donné les mêmes règles sur les derniers mois d'historique.
+Le modèle n'y est entraîné que sur les données antérieures à la période testée. Il est recalculé chaque jour.
+
+**À quoi s'attendre.** Prédire les cours à quelques heures est très difficile. Sur l'historique, ce modèle ne fait
+pas mieux que le hasard : environ 51 % de prédictions justes, un peu moins qu'en pariant toujours sur la hausse
+(52 %), pour une AUC de 0,50. Son backtest finit en dessous de la référence. La simulation montre ce qu'une IA livrée à elle-même fait réellement, frais compris. Ce n'est pas une
+stratégie à suivre.
+
+**Fonctionnement.** Le workflow de publication fait avancer la simulation d'une étape à chaque passage. L'état
+(portefeuille, ordres, prédictions) est enregistré dans la branche `simulation` du dépôt. La simulation démarre au
+premier passage du workflow et s'arrête d'elle-même au bout de 7 jours ; son résumé final reste ensuite affiché.
+Pour en lancer une nouvelle, changez `id` (et si besoin `capital`, `duration_days`, `strategy`) dans
+[simulation.json](simulation.json), puis poussez sur `main`.
+
+En local :
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -m stockpred backtest                       # backtest des règles sur l'historique
+& $py -m stockpred simulate                       # une étape de simulation (état dans data/sim)
+& $py -m stockpred simulate --force               # forcer une décision maintenant
+```
+
+Avec `serve`, la page est disponible sur <http://127.0.0.1:8000/simulation.html>.
+
 ## Ligne de commande
 
 ```powershell
@@ -139,11 +185,13 @@ stockpred/
   server.py     FastAPI : API REST, /ws, fichiers statiques
   __main__.py   ligne de commande
   static_site.py  génération de la version statique (GitHub Pages)
+  sim/          simulation : indicateurs, modèle, portefeuille, backtest, moteur
   static/       interface (HTML/CSS/JS, Lightweight Charts embarqué)
 .github/workflows/
-  pages.yml     récupération planifiée des cours + publication sur GitHub Pages
+  pages.yml     récupération planifiée des cours, simulation + publication sur GitHub Pages
   tests.yml     tests à chaque push / pull request
 watchlist.json  liste de suivi de la version publiée
+simulation.json paramètres de la simulation de trading
 tests/          tests hors ligne (fournisseur factice)
 ```
 

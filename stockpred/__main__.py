@@ -7,6 +7,8 @@
     python -m stockpred watchlist add AIR.PA  # gère la liste de suivi
     python -m stockpred db                    # contenu de la base locale
     python -m stockpred build-static          # version statique pour GitHub Pages (dossier _site)
+    python -m stockpred simulate              # une étape de la simulation de trading (data/sim)
+    python -m stockpred backtest              # rejoue la stratégie sur la fin de l'historique
 """
 
 from __future__ import annotations
@@ -126,6 +128,58 @@ def cmd_build_static(args, settings: Settings) -> None:
         sys.exit("Aucune cotation récupérée.")
 
 
+def _eur(v: float) -> str:
+    return f"{v:,.2f} €".replace(",", " ").replace(".", ",")
+
+
+def cmd_simulate(args, settings: Settings) -> None:
+    from .sim.engine import SimConfig, run_step
+
+    svc = _service(settings)
+    cfg = SimConfig.load(args.config)
+    try:
+        s = run_step(svc, cfg, args.state, site_dir=args.site, force_decision=args.force,
+                     watchlist_file=args.watchlist)
+    finally:
+        svc.storage.close()
+    status = "en cours" if s["status"] == "running" else "terminée"
+    print(f"Simulation « {s['id']} » {status} : {_eur(s['equity'])} ({s['return_pct']:+.2f} %) — "
+          f"référence {_eur(s['benchmark_equity'])} ({s['bench_return_pct']:+.2f} %)")
+    print(f"  liquidités {_eur(s['cash'])}, {len(s['positions'])} positions, {s['trades_count']} ordres, "
+          f"frais {_eur(s['fees_paid'])}, {s['decisions']} décisions")
+    for t in s["trades"]:
+        if t["t"] == s["generated_at"]:
+            side = "ACHAT" if t["side"] == "buy" else "VENTE"
+            print(f"  {side:<5} {t['symbol']:<10} {_eur(t['value_eur']):>12}  {t['reason']}")
+    for e in s["errors"]:
+        if e["t"] == s["generated_at"]:
+            print(f"  ! {e['error']}")
+
+
+def cmd_backtest(args, settings: Settings) -> None:
+    from .sim.backtest import run_backtest
+    from .sim.engine import SimConfig, hourly_history, market_context
+    from .sim.features import build_dataset
+
+    svc = _service(settings)
+    cfg = SimConfig.load(args.config)
+    now = time.time()
+    symbols = [s for s, _ in cfg.universe_list(args.watchlist)]
+    _, factors, _ = market_context(svc, symbols, now)
+    data = build_dataset({s: hourly_history(svc, s, now) for s in symbols})
+    bt = run_backtest(data, factors, cfg.strategy, cfg.capital)
+    svc.storage.close()
+    m = bt["metrics"]
+    day = lambda t: time.strftime("%d/%m/%Y", time.gmtime(t))  # noqa: E731
+    print(f"Backtest du {day(bt['period_start'])} au {day(bt['period_end'])} "
+          f"(modèle entraîné sur {bt['train_rows']} exemples antérieurs)")
+    print(f"  IA        : {_eur(bt['equity_final'])} ({bt['return_pct']:+.2f} %), creux max {bt['max_drawdown_pct']:.1f} %, "
+          f"{bt['trades']} ordres, frais {_eur(bt['fees_eur'])}")
+    print(f"  Référence : {_eur(bt['bench_final'])} ({bt['bench_return_pct']:+.2f} %), creux max {bt['bench_max_drawdown_pct']:.1f} %")
+    print(f"  Prédictions hors échantillon : {m['accuracy'] * 100:.1f} % justes (« toujours hausse » : "
+          f"{m['up_rate'] * 100:.1f} %), AUC {m['auc']:.3f}")
+
+
 def cmd_db(args, settings: Settings) -> None:
     from .storage import Storage
 
@@ -173,6 +227,19 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--watchlist", type=Path, default=WATCHLIST_FILE, help="fichier de liste de suivi (défaut : watchlist.json)")
     p.add_argument("--refresh", type=int, default=15, help="fréquence de mise à jour annoncée, en minutes")
     p.set_defaults(func=cmd_build_static)
+
+    p = sub.add_parser("simulate", help="exécute une étape de la simulation de trading")
+    p.add_argument("--state", type=Path, default=Path("data/sim"), help="dossier de l'état (défaut : data/sim)")
+    p.add_argument("--config", type=Path, default=Path("simulation.json"))
+    p.add_argument("--watchlist", type=Path, default=WATCHLIST_FILE)
+    p.add_argument("--site", type=Path, help="copie aussi le résumé dans ce site statique")
+    p.add_argument("--force", action="store_true", help="force une décision même si la dernière est récente")
+    p.set_defaults(func=cmd_simulate)
+
+    p = sub.add_parser("backtest", help="rejoue la stratégie sur la fin de l'historique")
+    p.add_argument("--config", type=Path, default=Path("simulation.json"))
+    p.add_argument("--watchlist", type=Path, default=WATCHLIST_FILE)
+    p.set_defaults(func=cmd_backtest)
 
     p = sub.add_parser("db", help="résume l'historique stocké localement")
     p.set_defaults(func=cmd_db)

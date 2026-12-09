@@ -1,0 +1,17 @@
+{
+  "id": "semaine-1",
+  "capital": 1000,
+  "duration_days": 7,
+  "decision_minutes": 60,
+  "universe": "watchlist",
+  "strategy": {
+    "enter": 0.55,
+    "exit": 0.48,
+    "scale": 2.0,
+    "max_weight": 0.25,
+    "min_trade_pct": 0.05,
+    "min_hold_hours": 7,
+    "min_order_eur": 10,
+    "fee_rate": 0.001
+  }
+}

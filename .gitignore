@@ -6,3 +6,4 @@ data/
 *.csv
 _site/
 .cache/
+sim-state/
