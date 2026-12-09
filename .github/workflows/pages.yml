@@ -55,30 +55,44 @@ jobs:
       # dans la branche « simulation », à part du code.
       - name: Chercher l'état de la simulation
         id: simstate
+        continue-on-error: true
         run: |
-          if git ls-remote --exit-code --heads origin simulation > /dev/null; then
+          # Ref complète : le motif court « simulation » reconnaîtrait aussi « feat/simulation ».
+          set +e
+          git ls-remote --exit-code origin refs/heads/simulation > /dev/null
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "$code" -eq 2 ]; then
             echo "exists=false" >> "$GITHUB_OUTPUT"
             mkdir -p sim-state
+          else
+            exit "$code"   # erreur réseau : on ne sait pas, on ne touche pas à la simulation
           fi
 
       - name: Récupérer l'état de la simulation
+        id: simcheckout
         if: steps.simstate.outputs.exists == 'true'
+        continue-on-error: true
         uses: actions/checkout@v7
         with:
           ref: simulation
           path: sim-state
 
       # Une décision par heure au plus, seulement si un marché est ouvert ; sinon
-      # l'étape se contente de réévaluer le portefeuille.
+      # l'étape se contente de réévaluer le portefeuille. Sans l'état enregistré,
+      # l'étape est sautée : la simulation repartirait de zéro.
+      # Rien ici ne doit empêcher la publication du site (continue-on-error).
       - name: Faire avancer la simulation
         id: sim
+        if: steps.simstate.outputs.exists == 'false' || steps.simcheckout.outcome == 'success'
         continue-on-error: true
         run: python -m stockpred --db .cache/stocks.db simulate --state sim-state --site _site
 
       - name: Enregistrer l'état de la simulation
         if: steps.sim.outcome == 'success'
+        continue-on-error: true
         working-directory: sim-state
         env:
           GH_TOKEN: ${{ github.token }}
