@@ -64,9 +64,11 @@ stockée est servie (indiquée « cache local (Yahoo injoignable) »).
 Le workflow [.github/workflows/pages.yml](.github/workflows/pages.yml) publie une version statique de
 l'interface, accessible en permanence sans serveur : <https://zeta-12.github.io/Stocks-Pred/>.
 
-- **Mise à jour** : toutes les 15 min de 08:00 à 22:59 (heure de Paris) en semaine, toutes les heures la nuit
-  (séance asiatique), et une fois le samedi. Les horaires se règlent dans le bloc `schedule` du workflow (en UTC).
-  GitHub peut retarder les exécutions planifiées de plusieurs minutes.
+- **Mise à jour** : toutes les 15 min de 08:00 à 22:45 (heure de Paris) en semaine, lancée à l'heure pile par
+  [cron-job.org](https://cron-job.org) (voir la mise en route). Les crons du workflow, en UTC, ajoutent une
+  exécution par heure la nuit (séance asiatique) et une le samedi matin. Ils servent aussi de secours en journée,
+  une fois par heure, si cron-job.org n'a rien lancé depuis 45 min. GitHub retarde souvent ses exécutions
+  planifiées, et peut en sauter certaines.
 - **Contenu** : mêmes écrans que la version locale. La page relit les données publiées chaque minute et se met à
   jour seule quand une nouvelle génération est en ligne. Pas de flux temps réel.
 - **Liste de suivi** : fichier [watchlist.json](watchlist.json). Modifiez-le et poussez sur `main` : la page est
@@ -80,10 +82,31 @@ Mise en route (une fois) :
 2. GitHub Pages gratuit exige un dépôt **public** (ou un compte GitHub Pro pour un dépôt privé). Dans les deux cas,
    la page publiée est publique.
 3. Lancer une première publication : **Actions → Publier la page → Run workflow** (ou pousser sur `main`).
+4. Déclenchement à l'heure par cron-job.org :
+   1. Créer un jeton GitHub : **Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+      Generate new token**. Dans *Repository access*, choisir *Only select repositories* → `Stocks-Pred`. Dans les
+      permissions du dépôt, donner seulement **Actions : Read and write**. Ce jeton peut lancer ou annuler des
+      workflows, mais pas toucher au code.
+   2. Sur [cron-job.org](https://cron-job.org), créer une tâche (*Create cronjob*) :
+
+      | Réglage | Valeur |
+      |---|---|
+      | URL | `https://api.github.com/repos/Zeta-12/Stocks-Pred/actions/workflows/pages.yml/dispatches` |
+      | Planification | personnalisée : lundi à vendredi, heures 8 à 22, minutes 0, 15, 30, 45 (`*/15 8-22 * * 1-5`) |
+      | Fuseau horaire | `Europe/Paris` |
+      | Méthode | `POST`, corps `{"ref":"main"}` |
+      | En-têtes | `Authorization: Bearer <jeton>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`, `User-Agent: stockpred-cron` |
+      | Notifications | en cas d'échec et de désactivation automatique |
+
+   3. Un test (*Test run*) doit répondre **204**. Une exécution « workflow_dispatch » apparaît alors dans l'onglet
+      Actions.
+
+   Le jeton expire à la date choisie à sa création. Il faut alors en générer un nouveau et le recopier dans la
+   tâche. En attendant, les crons de secours gardent la page à jour une fois par heure.
 
 Consommation : environ 1 500 exécutions par mois, de 1 à 2 minutes chacune, soit 1 500 à 3 000 minutes d'Actions.
 C'est gratuit et illimité sur un dépôt public. Un dépôt privé dispose de 2 000 min/mois (3 000 avec Pro) : passez
-alors le premier cron à `*/30`. Sur un dépôt public, GitHub suspend les workflows planifiés après 60 jours sans
+alors la tâche cron-job.org à toutes les 30 min. Sur un dépôt public, GitHub suspend les workflows planifiés après 60 jours sans
 activité : un commit ou un lancement manuel les réactive.
 
 Génération locale : `python -m stockpred build-static --out _site`, puis servir le dossier `_site`.

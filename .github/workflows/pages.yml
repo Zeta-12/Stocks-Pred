@@ -2,27 +2,63 @@ name: Publier la page (GitHub Pages)
 
 # Récupère les cours, génère la version statique de l'interface, fait avancer la
 # simulation de trading d'une étape, puis publie le tout.
-# Horaires cron en UTC. GitHub peut retarder les exécutions planifiées de plusieurs minutes.
+#
+# Déclencheur principal : cron-job.org appelle l'API GitHub (workflow_dispatch) à l'heure
+# pile, toutes les 15 min de 08:00 à 22:45 (heure de Paris) en semaine. Voir le README.
+# Les crons ci-dessous (en UTC) partent souvent en retard : ils couvrent la nuit, le samedi,
+# et servent de secours en journée si cron-job.org ne répond plus.
 on:
+  workflow_dispatch:
   schedule:
-    - cron: "*/15 7-21 * * 1-5"   # toutes les 15 min, 08:00-22:59 heure de Paris (Europe + États-Unis)
+    - cron: "40 7-21 * * 1-5"     # secours en journée, toutes les heures (voir le job « gate »)
     - cron: "5 0-6 * * 1-5"       # toutes les heures la nuit (séance asiatique)
     - cron: "30 6 * * 6"          # samedi matin : clôtures de la semaine
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: write   # pousser l'état de la simulation sur la branche « simulation »
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
+  # Une exécution planifiée est inutile si cron-job.org a lancé le workflow il y a moins
+  # de 45 min. En cas de doute (erreur de l'API), on publie quand même.
+  gate:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          last=$(gh run list --workflow pages.yml --event workflow_dispatch --limit 1 \
+                   --json createdAt --jq '.[0].createdAt // empty' || true)
+          run=true
+          if [ -n "$last" ]; then
+            age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
+            if [ "$age" -lt 2700 ]; then
+              echo "Dernier lancement externe il y a $(( age / 60 )) min : rien à faire."
+              run=false
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   publish:
+    needs: gate
+    # La porte n'existe que pour les crons de GitHub : sautée ou en échec, on publie.
+    if: ${{ !cancelled() && needs.gate.outputs.run != 'false' }}
+    # Au niveau du job : une exécution écartée par la porte ne fait pas la queue et
+    # n'annule pas un lancement en attente.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
