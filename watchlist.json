@@ -1,0 +1,50 @@
+[
+  {
+    "symbol": "^FCHI",
+    "name": "CAC 40"
+  },
+  {
+    "symbol": "^STOXX50E",
+    "name": "Euro Stoxx 50"
+  },
+  {
+    "symbol": "^GDAXI",
+    "name": "DAX"
+  },
+  {
+    "symbol": "^FTSE",
+    "name": "FTSE 100"
+  },
+  {
+    "symbol": "^GSPC",
+    "name": "S&P 500"
+  },
+  {
+    "symbol": "^IXIC",
+    "name": "Nasdaq Composite"
+  },
+  {
+    "symbol": "^DJI",
+    "name": "Dow Jones"
+  },
+  {
+    "symbol": "^N225",
+    "name": "Nikkei 225"
+  },
+  {
+    "symbol": "MC.PA",
+    "name": "LVMH"
+  },
+  {
+    "symbol": "AIR.PA",
+    "name": "Airbus"
+  },
+  {
+    "symbol": "AAPL",
+    "name": "Apple"
+  },
+  {
+    "symbol": "MSFT",
+    "name": "Microsoft"
+  }
+]

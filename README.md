@@ -59,6 +59,35 @@ stockée est servie (indiquée « cache local (Yahoo injoignable) »).
 | 5 A | hebdomadaire |
 | Max | mensuelle |
 
+## Version en ligne (GitHub Pages)
+
+Le workflow [.github/workflows/pages.yml](.github/workflows/pages.yml) publie une version statique de
+l'interface, accessible en permanence sans serveur : <https://zeta-12.github.io/Stocks-Pred/>.
+
+- **Mise à jour** : toutes les 15 min de 08:00 à 22:59 (heure de Paris) en semaine, toutes les heures la nuit
+  (séance asiatique), et une fois le samedi. Les horaires se règlent dans le bloc `schedule` du workflow (en UTC).
+  GitHub peut retarder les exécutions planifiées de plusieurs minutes.
+- **Contenu** : mêmes écrans que la version locale. La page relit les données publiées chaque minute et se met à
+  jour seule quand une nouvelle génération est en ligne. Pas de flux temps réel.
+- **Liste de suivi** : fichier [watchlist.json](watchlist.json). Modifiez-le et poussez sur `main` : la page est
+  régénérée aussitôt.
+- **Historique** : la base SQLite est conservée entre deux exécutions par le cache d'Actions.
+  Seules les données expirées sont retéléchargées.
+
+Mise en route (une fois) :
+
+1. **Settings → Pages → Build and deployment → Source : GitHub Actions.**
+2. GitHub Pages gratuit exige un dépôt **public** (ou un compte GitHub Pro pour un dépôt privé). Dans les deux cas,
+   la page publiée est publique.
+3. Lancer une première publication : **Actions → Publier la page → Run workflow** (ou pousser sur `main`).
+
+Consommation : environ 1 500 exécutions par mois, de 1 à 2 minutes chacune, soit 1 500 à 3 000 minutes d'Actions.
+C'est gratuit et illimité sur un dépôt public. Un dépôt privé dispose de 2 000 min/mois (3 000 avec Pro) : passez
+alors le premier cron à `*/30`. Sur un dépôt public, GitHub suspend les workflows planifiés après 60 jours sans
+activité : un commit ou un lancement manuel les réactive.
+
+Génération locale : `python -m stockpred build-static --out _site`, puis servir le dossier `_site`.
+
 ## Ligne de commande
 
 ```powershell
@@ -109,7 +138,12 @@ stockpred/
   live.py       polling + flux temps réel Yahoo -> diffusion WebSocket
   server.py     FastAPI : API REST, /ws, fichiers statiques
   __main__.py   ligne de commande
+  static_site.py  génération de la version statique (GitHub Pages)
   static/       interface (HTML/CSS/JS, Lightweight Charts embarqué)
+.github/workflows/
+  pages.yml     récupération planifiée des cours + publication sur GitHub Pages
+  tests.yml     tests à chaque push / pull request
+watchlist.json  liste de suivi de la version publiée
 tests/          tests hors ligne (fournisseur factice)
 ```
 

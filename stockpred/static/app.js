@@ -148,11 +148,22 @@
     return n;
   };
   const enc = encodeURIComponent;
+  // Version statique (GitHub Pages) : fichiers JSON générés par GitHub Actions à la place de l'API.
+  const STATIC = document.documentElement.dataset.mode === "static";
+  const safeName = (s) => s.replace(/[^A-Za-z0-9.\-]/g, "_"); // même règle que static_site.safe_name
+  let generatedAt = null;
+  const historyUrl = (sym, range) => (STATIC
+    ? `data/history/${enc(safeName(sym))}/${range}.json?v=${Math.round(generatedAt || 0)}`
+    : `/api/history/${enc(sym)}?range=${range}`);
+
   async function api(path, opts) {
     const res = await fetch(path, opts);
     let body = null;
-    try { body = await res.json(); } catch (_) { /* corps vide */ }
-    if (!res.ok) throw new Error((body && body.detail) || `Erreur ${res.status}`);
+    try { body = await res.json(); } catch (_) { /* corps vide ou page HTML */ }
+    if (!res.ok) {
+      const fallback = STATIC && res.status === 404 ? "pas encore de données publiées" : `Erreur ${res.status}`;
+      throw new Error((body && body.detail) || fallback);
+    }
     return body;
   }
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -198,6 +209,15 @@
     return prices.map((p) => (axisPct ? fmtPct(p, d) : fmtNum(p, d)));
   }
 
+  // Cadrage : si le graphique n'a pas encore sa taille définitive au moment du rendu
+  // (données arrivées très vite), on le recadre au redimensionnement qui suit.
+  let lastFit = null, fitUntil = 0;
+  function fitChart(fn) {
+    lastFit = fn;
+    fitUntil = Date.now() + 2000;
+    fn();
+  }
+
   function initChart() {
     chart = LWC.createChart($("#chart"), {
       autoSize: true,
@@ -212,6 +232,7 @@
     });
     chart.applyOptions(chartTheme());
     chart.subscribeCrosshairMove(onCrosshair);
+    chart.timeScale().subscribeSizeChange(() => { if (lastFit && Date.now() < fitUntil) lastFit(); });
     chartWrap.addEventListener("mouseleave", () => { tooltip.hidden = true; });
   }
 
@@ -290,7 +311,7 @@
     const token = ++loadToken;
     chartWrap.classList.add("loading");
     try {
-      const h = await api(`/api/history/${enc(sym)}?range=${state.range}`);
+      const h = await api(historyUrl(sym, state.range));
       if (token !== loadToken) return;
       state.hist = h;
       state.lastLoad = Date.now();
@@ -339,8 +360,11 @@
     padSeries.setData(pad);
     // fitContent() ignore les points vides en fin d'axe : on fixe la plage logique explicitement.
     chart.timeScale().applyOptions({ fixRightEdge: pad.length === 0 });
-    if (pad.length) chart.timeScale().setVisibleLogicalRange({ from: 0, to: data.length + pad.length - 1 });
-    else chart.timeScale().fitContent();
+    const total = data.length + pad.length;
+    fitChart(() => {
+      if (pad.length) chart.timeScale().setVisibleLogicalRange({ from: 0, to: total - 1 });
+      else chart.timeScale().fitContent();
+    });
     liveChartUpdate(h.symbol); // l'historique en cache peut retarder sur la dernière cotation
   }
 
@@ -350,7 +374,7 @@
     const token = ++loadToken;
     const targets = only ? state.compare.filter((c) => c.symbol === only) : state.compare;
     chartWrap.classList.add("loading");
-    const results = await Promise.allSettled(targets.map((c) => api(`/api/history/${enc(c.symbol)}?range=${state.range}`)));
+    const results = await Promise.allSettled(targets.map((c) => api(historyUrl(c.symbol, state.range))));
     if (token !== loadToken) return;
     chartWrap.classList.remove("loading");
     if (state.view !== "compare") return;
@@ -404,7 +428,7 @@
     const anyData = [...cmpSeries.values()].some((e) => e.data.length);
     showMsg(state.compare.length === 0 ? "Ajoutez des symboles à comparer." : anyData ? "" : "Aucune donnée pour cette période.");
     chart.timeScale().applyOptions({ fixRightEdge: true });
-    chart.timeScale().fitContent();
+    fitChart(() => chart.timeScale().fitContent());
     for (const c of state.compare) liveChartUpdate(c.symbol);
     renderLegend();
   }
@@ -631,7 +655,7 @@
     stEl.dataset.state = st.state;
     stEl.replaceChildren(el("span", { class: "state-dot", "aria-hidden": "true" }), el("span", { text: st.text }));
     document.title = q ? `${nameOf(sym)} ${fmtNum(q.price, hintOf(q))} (${fmtPct(q.change_pct)}) · Marchés en direct` : "Marchés en direct · Stocks Pred";
-    $("#csvLink").href = sym ? `/api/export/${enc(sym)}?range=${state.range}` : "#";
+    $("#csvLink").href = sym && !STATIC ? `/api/export/${enc(sym)}?range=${state.range}` : "#";
   }
 
   function renderRangePerf() {
@@ -685,11 +709,11 @@
       const h = state.hist;
       rows.push(["Granularité", INTERVAL_LABEL[h.interval] || h.interval]);
       rows.push(["Points", fmtNum(h.bars.length, 0)]);
-      rows.push(["Source", h.stale ? "cache local (Yahoo injoignable)" : h.source === "cache" ? "cache local" : "Yahoo Finance"]);
+      rows.push(["Source", h.stale ? "cache (Yahoo injoignable)" : STATIC ? "Yahoo Finance via GitHub Actions" : h.source === "cache" ? "cache local" : "Yahoo Finance"]);
       if (h.fetched_at) rows.push(["Téléchargé à", F.timeSec.format(new Date(h.fetched_at * 1000))]);
     }
     const s = state.status;
-    if (s.last_poll) rows.push(["Dernier polling", F.timeSec.format(new Date(s.last_poll * 1000))]);
+    if (s.last_poll) rows.push(STATIC ? ["Page générée", F.dateTime.format(new Date(s.last_poll * 1000))] : ["Dernier polling", F.timeSec.format(new Date(s.last_poll * 1000))]);
     const errs = s.errors ? Object.keys(s.errors) : [];
     if (errs.length) rows.push(["Indisponibles", errs.join(", ")]);
     dl($("#dataInfo"), rows);
@@ -854,6 +878,16 @@
 
   function renderConn() {
     const box = $("#conn"), label = $(".conn-label", box);
+    if (STATIC) {
+      const gen = state.status.last_poll;
+      const sameDay = gen && new Date(gen * 1000).toDateString() === new Date().toDateString();
+      box.dataset.state = state.wsOpen ? "poll" : "offline";
+      label.textContent = !state.wsOpen ? "Données injoignables"
+        : !gen ? "Chargement…"
+        : `Mis à jour ${sameDay ? "à " + F.time.format(new Date(gen * 1000)) : "le " + F.dateTime.format(new Date(gen * 1000))}`;
+      box.title = gen ? `Page générée par GitHub Actions, rafraîchie toutes les ~${Math.round((state.status.poll_interval || 900) / 60)} min pendant les séances` : "";
+      return;
+    }
     let st = "offline", text = "Hors ligne — reconnexion…";
     if (state.wsOpen) {
       if (state.status.stream === "connected") { st = "live"; text = "Temps réel"; }
@@ -989,14 +1023,76 @@
     if (document.hidden || !booted) return;
     renderHeader();
     const ttl = state.range === "1d" ? 120000 : 600000;
-    if (Date.now() - state.lastLoad > ttl) {
+    if (!STATIC && Date.now() - state.lastLoad > ttl) {
       if (state.view === "compare") loadCompare(); else loadSelected();
     }
   }, 30000);
 
-  // Premier affichage par l'API REST (le WebSocket prend ensuite le relais).
-  api("/api/watchlist")
-    .then((r) => { if (!booted) { state.status = r.status || {}; applySnapshot(r.watchlist, r.quotes); } })
-    .catch(() => showMsg("Serveur injoignable."))
-    .finally(connect);
+  // ---- version statique : relecture périodique des fichiers publiés ---------------------------
+  async function pollStatic() {
+    let r;
+    try {
+      r = await api(`data/watchlist.json?t=${Date.now()}`, { cache: "no-store" });
+    } catch (_) {
+      state.wsOpen = false;
+      renderConn();
+      if (!booted) showMsg("Données publiées introuvables : le workflow GitHub Actions a-t-il tourné ?");
+      return;
+    }
+    state.wsOpen = true;
+    if (r.generated_at !== generatedAt) {
+      const first = generatedAt === null;
+      generatedAt = r.generated_at;
+      state.status = r.status || {};
+      if (first) {
+        applySnapshot(r.watchlist || [], r.quotes || {});
+      } else {
+        const symbols = (list) => list.map((w) => w.symbol).join(",");
+        if (symbols(r.watchlist || []) !== symbols(state.watchlist)) {
+          state.quotes = r.quotes || {};
+          applyWatchlist(r.watchlist || []);
+        }
+        for (const q of Object.values(r.quotes || {})) onQuote(q);
+        if (state.view === "compare") loadCompare(); else loadSelected();
+      }
+      renderDataInfo();
+    }
+    renderConn();
+  }
+
+  async function downloadCsv(e) {
+    if (!STATIC) return; // en mode serveur, le lien pointe vers /api/export
+    e.preventDefault();
+    const sym = state.selected;
+    if (!sym) return;
+    let h = state.hist;
+    if (!h || h.symbol !== sym || h.range !== state.range) {
+      try { h = await api(historyUrl(sym, state.range)); } catch (err) { alert(err.message); return; }
+    }
+    const lines = ["timestamp_utc;date;open;high;low;close;volume"];
+    for (const b of h.bars) {
+      const date = b.d || new Date(b.t * 1000).toISOString().slice(0, 16).replace("T", " ");
+      lines.push([b.t, date, b.o, b.h, b.l, b.c, b.v].map((v) => (v == null ? "" : v)).join(";"));
+    }
+    const EOL = String.fromCharCode(13, 10);
+    const url = URL.createObjectURL(new Blob([lines.join(EOL) + EOL], { type: "text/csv;charset=utf-8" }));
+    const a = el("a", { href: url, download: `${sym.replace(/[\^=]/g, "")}_${state.range}.csv` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  $("#csvLink").addEventListener("click", downloadCsv);
+
+  if (STATIC) {
+    $("#staticNote").hidden = false;
+    pollStatic();
+    setInterval(() => { if (!document.hidden) pollStatic(); }, 60000);
+  } else {
+    // Premier affichage par l'API REST (le WebSocket prend ensuite le relais).
+    api("/api/watchlist")
+      .then((r) => { if (!booted) { state.status = r.status || {}; applySnapshot(r.watchlist, r.quotes); } })
+      .catch(() => showMsg("Serveur injoignable."))
+      .finally(connect);
+  }
 })();

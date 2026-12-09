@@ -1,0 +1,68 @@
+name: Publier la page (GitHub Pages)
+
+# Récupère les cours, génère la version statique de l'interface et la publie.
+# Horaires cron en UTC. GitHub peut retarder les exécutions planifiées de plusieurs minutes.
+on:
+  schedule:
+    - cron: "*/15 7-21 * * 1-5"   # toutes les 15 min, 08:00-22:59 heure de Paris (Europe + États-Unis)
+    - cron: "5 0-6 * * 1-5"       # toutes les heures la nuit (séance asiatique)
+    - cron: "30 6 * * 6"          # samedi matin : clôtures de la semaine
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      # La base SQLite est conservée d'une exécution à l'autre : les historiques
+      # longs ne sont retéléchargés qu'à expiration de leur cache.
+      - name: Restaurer l'historique
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache
+          key: stockpred-db-${{ github.run_id }}
+          restore-keys: stockpred-db-
+
+      - name: Récupérer les cours et générer le site
+        run: python -m stockpred --db .cache/stocks.db build-static --out _site --watchlist watchlist.json
+
+      - name: Sauvegarder l'historique
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: .cache
+          key: stockpred-db-${{ github.run_id }}
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

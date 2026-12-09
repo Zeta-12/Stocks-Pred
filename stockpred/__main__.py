@@ -6,6 +6,7 @@
     python -m stockpred history MC.PA -r 1y --csv lvmh.csv
     python -m stockpred watchlist add AIR.PA  # gère la liste de suivi
     python -m stockpred db                    # contenu de la base locale
+    python -m stockpred build-static          # version statique pour GitHub Pages (dossier _site)
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 
-from .config import RANGES, Settings
+from .config import RANGES, WATCHLIST_FILE, Settings
 
 
 def _fmt(value, digits=2) -> str:
@@ -103,6 +104,28 @@ def cmd_watchlist(args, settings: Settings) -> None:
             print(("Retiré : " if store.remove_symbol(raw.upper()) else "Absent : ") + raw.upper())
 
 
+def cmd_build_static(args, settings: Settings) -> None:
+    from .config import load_watchlist
+    from .static_site import build_site
+
+    svc = _service(settings)
+    watchlist = load_watchlist(args.watchlist)
+    started = time.time()
+    try:
+        summary = build_site(args.out, svc, watchlist, refresh_minutes=args.refresh)
+    finally:
+        svc.storage.close()
+    print(f"Site généré dans {args.out} : {summary['ok']}/{summary['symbols']} cotations "
+          f"en {time.time() - started:.0f} s")
+    for sym, err in summary["errors"].items():
+        print(f"  ! {sym} : {err}")
+    for sym in summary["excluded"]:
+        print(f"  - {sym} ignoré (type d'actif non pris en charge)")
+    if summary["symbols"] and summary["ok"] == 0:
+        # Aucune donnée : on échoue pour ne pas publier une page vide (la précédente reste en ligne).
+        sys.exit("Aucune cotation récupérée.")
+
+
 def cmd_db(args, settings: Settings) -> None:
     from .storage import Storage
 
@@ -144,6 +167,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("action", choices=["list", "add", "remove"])
     p.add_argument("symbols", nargs="*")
     p.set_defaults(func=cmd_watchlist)
+
+    p = sub.add_parser("build-static", help="génère la version statique (GitHub Pages)")
+    p.add_argument("--out", type=Path, default=Path("_site"), help="dossier de sortie (défaut : _site)")
+    p.add_argument("--watchlist", type=Path, default=WATCHLIST_FILE, help="fichier de liste de suivi (défaut : watchlist.json)")
+    p.add_argument("--refresh", type=int, default=15, help="fréquence de mise à jour annoncée, en minutes")
+    p.set_defaults(func=cmd_build_static)
 
     p = sub.add_parser("db", help="résume l'historique stocké localement")
     p.set_defaults(func=cmd_db)

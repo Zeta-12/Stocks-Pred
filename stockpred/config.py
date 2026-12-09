@@ -9,6 +9,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DEFAULT_DB = BASE_DIR / "data" / "stocks.db"
+WATCHLIST_FILE = BASE_DIR / "watchlist.json"  # liste de la version publiée (GitHub Pages)
 
 # Liste de suivi créée au premier lancement : indices majeurs + quelques actions.
 DEFAULT_WATCHLIST: list[tuple[str, str]] = [
@@ -25,6 +26,23 @@ DEFAULT_WATCHLIST: list[tuple[str, str]] = [
     ("AAPL", "Apple"),
     ("MSFT", "Microsoft"),
 ]
+
+
+def load_watchlist(path: Path | str = WATCHLIST_FILE) -> list[tuple[str, str]]:
+    """Lit watchlist.json : [{"symbol": "^FCHI", "name": "CAC 40"}, ...] ; liste par défaut si absent."""
+    import json
+
+    path = Path(path)
+    if not path.exists():
+        return list(DEFAULT_WATCHLIST)
+    items = json.loads(path.read_text(encoding="utf-8"))
+    out = []
+    for item in items:
+        if isinstance(item, str):
+            out.append((item, item))
+        else:
+            out.append((item["symbol"], item.get("name") or item["symbol"]))
+    return out
 
 
 @dataclass(frozen=True)
