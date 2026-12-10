@@ -126,45 +126,45 @@
     }
    ],
    "predictions": {
-    "t": 1796893300.7901309,
+    "t": 1796896896.4486578,
     "horizon_bars": 7,
     "items": [
      {
       "symbol": "^FCHI",
       "name": "CAC 40",
-      "p_up": 0.5371023926596187,
+      "p_up": 0.5347501898122655,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^STOXX50E",
       "name": "Euro Stoxx 50",
-      "p_up": 0.548856293199004,
+      "p_up": 0.5265396922177561,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GDAXI",
       "name": "DAX",
-      "p_up": 0.5311641572121214,
+      "p_up": 0.5164912774518269,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^FTSE",
       "name": "FTSE 100",
-      "p_up": 0.5371023926596187,
+      "p_up": 0.5296706676705685,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GSPC",
       "name": "S&P 500",
-      "p_up": 0.487376924525808,
+      "p_up": 0.4922469600217568,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -172,7 +172,7 @@
      {
       "symbol": "^IXIC",
       "name": "Nasdaq Composite",
-      "p_up": 0.46092719098523016,
+      "p_up": 0.45809014137277243,
       "signal": "vente",
       "market_open": false,
       "bar_t": 1796848200
@@ -180,7 +180,7 @@
      {
       "symbol": "^DJI",
       "name": "Dow Jones",
-      "p_up": 0.5230532554094997,
+      "p_up": 0.518727775761441,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -188,7 +188,7 @@
      {
       "symbol": "^N225",
       "name": "Nikkei 225",
-      "p_up": 0.46943881684916006,
+      "p_up": 0.4730320970281678,
       "signal": "vente",
       "market_open": false,
       "bar_t": 1796882400
@@ -196,23 +196,23 @@
      {
       "symbol": "MC.PA",
       "name": "LVMH",
-      "p_up": 0.5404358572471005,
+      "p_up": 0.5437670815927775,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AIR.PA",
       "name": "Airbus",
-      "p_up": 0.4917045991828726,
+      "p_up": 0.5115347426347118,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AAPL",
       "name": "Apple",
-      "p_up": 0.5290964119231821,
+      "p_up": 0.5207435361722866,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -220,7 +220,7 @@
      {
       "symbol": "MSFT",
       "name": "Microsoft",
-      "p_up": 0.4931412727447044,
+      "p_up": 0.4933530930967935,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -233,42 +233,60 @@
      "symbol": "^FCHI",
      "p": 0.5295686375099502,
      "bar_t": 1796814000,
-     "c0": 8345.259765625
+     "c0": 8345.259765625,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^STOXX50E",
      "p": 0.5295686375099502,
      "bar_t": 1796814000,
-     "c0": 6186.419921875
+     "c0": 6186.419921875,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^GDAXI",
      "p": 0.5318183401588764,
      "bar_t": 1796814000,
-     "c0": 25858.44921875
+     "c0": 25858.44921875,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^FTSE",
      "p": 0.5616792873154178,
      "bar_t": 1796814000,
-     "c0": 10978.0400390625
+     "c0": 10978.0400390625,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "MC.PA",
      "p": 0.5185820892889791,
      "bar_t": 1796814000,
-     "c0": 398.1499938964844
+     "c0": 398.1499938964844,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "AIR.PA",
      "p": 0.47307643659753257,
      "bar_t": 1796814000,
-     "c0": 198.66000366210938
+     "c0": 198.66000366210938,
+     "resolved": true,
+     "up": true,
+     "correct": false
     },
     {
      "t": 1796825508.6819167,
@@ -711,10 +729,52 @@
      "p": 0.4917045991828726,
      "bar_t": 1796889600,
      "c0": 203.0500030517578
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FCHI",
+     "p": 0.5347501898122655,
+     "bar_t": 1796893200,
+     "c0": 8351.919921875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^STOXX50E",
+     "p": 0.5265396922177561,
+     "bar_t": 1796893200,
+     "c0": 6182.5400390625
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^GDAXI",
+     "p": 0.5164912774518269,
+     "bar_t": 1796893200,
+     "c0": 25875.5
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FTSE",
+     "p": 0.5296706676705685,
+     "bar_t": 1796893200,
+     "c0": 10948.1201171875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "MC.PA",
+     "p": 0.5437670815927775,
+     "bar_t": 1796893200,
+     "c0": 394.79998779296875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "AIR.PA",
+     "p": 0.5115347426347118,
+     "bar_t": 1796893200,
+     "c0": 202.8000030517578
     }
    ],
    "model": {
-    "trained_at": 1796893300.7901309
+    "trained_at": 1796896896.4486578
    },
    "backtest": {
     "period_start": 1785110400,
@@ -1377,45 +1437,45 @@
     }
    ],
    "predictions": {
-    "t": 1796893300.7901309,
+    "t": 1796896896.4486578,
     "horizon_bars": 7,
     "items": [
      {
       "symbol": "^FCHI",
       "name": "CAC 40",
-      "p_up": 0.522001812591789,
+      "p_up": 0.523880716795907,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^STOXX50E",
       "name": "Euro Stoxx 50",
-      "p_up": 0.52722053106669,
+      "p_up": 0.5287857520139102,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GDAXI",
       "name": "DAX",
-      "p_up": 0.5126225722945837,
+      "p_up": 0.5136019073970931,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^FTSE",
       "name": "FTSE 100",
-      "p_up": 0.5131907067888916,
+      "p_up": 0.518049644615856,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GSPC",
       "name": "S&P 500",
-      "p_up": 0.5346731077252629,
+      "p_up": 0.5346788188542442,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -1423,7 +1483,7 @@
      {
       "symbol": "^IXIC",
       "name": "Nasdaq Composite",
-      "p_up": 0.5274581777176753,
+      "p_up": 0.5275298933925798,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -1431,7 +1491,7 @@
      {
       "symbol": "^DJI",
       "name": "Dow Jones",
-      "p_up": 0.5310719644251769,
+      "p_up": 0.5310744292343662,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -1439,7 +1499,7 @@
      {
       "symbol": "^N225",
       "name": "Nikkei 225",
-      "p_up": 0.5431832219090308,
+      "p_up": 0.5434299357611184,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796882400
@@ -1447,23 +1507,23 @@
      {
       "symbol": "MC.PA",
       "name": "LVMH",
-      "p_up": 0.5151995662155067,
+      "p_up": 0.5193209592725998,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AIR.PA",
       "name": "Airbus",
-      "p_up": 0.49824003653720356,
+      "p_up": 0.494755127682517,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AAPL",
       "name": "Apple",
-      "p_up": 0.5414969143298309,
+      "p_up": 0.5413000434076174,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -1471,7 +1531,7 @@
      {
       "symbol": "MSFT",
       "name": "Microsoft",
-      "p_up": 0.5874642644080934,
+      "p_up": 0.587299482777423,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796848200
@@ -1484,42 +1544,60 @@
      "symbol": "^FCHI",
      "p": 0.535613187266179,
      "bar_t": 1796814000,
-     "c0": 8345.259765625
+     "c0": 8345.259765625,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^STOXX50E",
      "p": 0.5253121246707078,
      "bar_t": 1796814000,
-     "c0": 6186.419921875
+     "c0": 6186.419921875,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^GDAXI",
      "p": 0.5298772029557115,
      "bar_t": 1796814000,
-     "c0": 25858.44921875
+     "c0": 25858.44921875,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^FTSE",
      "p": 0.544273969868824,
      "bar_t": 1796814000,
-     "c0": 10978.0400390625
+     "c0": 10978.0400390625,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "MC.PA",
      "p": 0.5361239001344977,
      "bar_t": 1796814000,
-     "c0": 398.1499938964844
+     "c0": 398.1499938964844,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "AIR.PA",
      "p": 0.519977872830658,
      "bar_t": 1796814000,
-     "c0": 198.66000366210938
+     "c0": 198.66000366210938,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796825508.6819167,
@@ -1962,10 +2040,52 @@
      "p": 0.49824003653720356,
      "bar_t": 1796889600,
      "c0": 203.0500030517578
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FCHI",
+     "p": 0.523880716795907,
+     "bar_t": 1796893200,
+     "c0": 8351.919921875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^STOXX50E",
+     "p": 0.5287857520139102,
+     "bar_t": 1796893200,
+     "c0": 6182.5400390625
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^GDAXI",
+     "p": 0.5136019073970931,
+     "bar_t": 1796893200,
+     "c0": 25875.5
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FTSE",
+     "p": 0.518049644615856,
+     "bar_t": 1796893200,
+     "c0": 10948.1201171875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "MC.PA",
+     "p": 0.5193209592725998,
+     "bar_t": 1796893200,
+     "c0": 394.79998779296875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "AIR.PA",
+     "p": 0.494755127682517,
+     "bar_t": 1796893200,
+     "c0": 202.8000030517578
     }
    ],
    "model": {
-    "trained_at": 1796893300.7901309
+    "trained_at": 1796896896.4486578
    },
    "backtest": {
     "period_start": 1785110400,
@@ -2538,45 +2658,45 @@
     }
    ],
    "predictions": {
-    "t": 1796893300.7901309,
+    "t": 1796896896.4486578,
     "horizon_bars": 7,
     "items": [
      {
       "symbol": "^FCHI",
       "name": "CAC 40",
-      "p_up": 0.5196348730491593,
+      "p_up": 0.5248987972117689,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^STOXX50E",
       "name": "Euro Stoxx 50",
-      "p_up": 0.5581717626520631,
-      "signal": "achat",
+      "p_up": 0.5305410443899021,
+      "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GDAXI",
       "name": "DAX",
-      "p_up": 0.5177846468428,
+      "p_up": 0.5156477831171891,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^FTSE",
       "name": "FTSE 100",
-      "p_up": 0.5322794488760523,
+      "p_up": 0.5170311952256534,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GSPC",
       "name": "S&P 500",
-      "p_up": 0.5128374715560614,
+      "p_up": 0.5053005460907496,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -2584,7 +2704,7 @@
      {
       "symbol": "^IXIC",
       "name": "Nasdaq Composite",
-      "p_up": 0.47908351558025447,
+      "p_up": 0.4729264135549393,
       "signal": "vente",
       "market_open": false,
       "bar_t": 1796848200
@@ -2592,7 +2712,7 @@
      {
       "symbol": "^DJI",
       "name": "Dow Jones",
-      "p_up": 0.524295751668789,
+      "p_up": 0.5144247121622182,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -2600,7 +2720,7 @@
      {
       "symbol": "^N225",
       "name": "Nikkei 225",
-      "p_up": 0.4955733319611836,
+      "p_up": 0.492413897688243,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796882400
@@ -2608,23 +2728,23 @@
      {
       "symbol": "MC.PA",
       "name": "LVMH",
-      "p_up": 0.5337790415408395,
+      "p_up": 0.5475813200366523,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AIR.PA",
       "name": "Airbus",
-      "p_up": 0.5071903329756573,
+      "p_up": 0.504307135175502,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AAPL",
       "name": "Apple",
-      "p_up": 0.5243732441680642,
+      "p_up": 0.5277419781561891,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -2632,7 +2752,7 @@
      {
       "symbol": "MSFT",
       "name": "Microsoft",
-      "p_up": 0.5076306852165338,
+      "p_up": 0.5091254083885866,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
@@ -2645,42 +2765,60 @@
      "symbol": "^FCHI",
      "p": 0.5266537635359471,
      "bar_t": 1796814000,
-     "c0": 8345.259765625
+     "c0": 8345.259765625,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^STOXX50E",
      "p": 0.5263021229815479,
      "bar_t": 1796814000,
-     "c0": 6186.419921875
+     "c0": 6186.419921875,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^GDAXI",
      "p": 0.5191562565549881,
      "bar_t": 1796814000,
-     "c0": 25858.44921875
+     "c0": 25858.44921875,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^FTSE",
      "p": 0.5270798756434331,
      "bar_t": 1796814000,
-     "c0": 10978.0400390625
+     "c0": 10978.0400390625,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "MC.PA",
      "p": 0.5318479997539087,
      "bar_t": 1796814000,
-     "c0": 398.1499938964844
+     "c0": 398.1499938964844,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "AIR.PA",
      "p": 0.4766866804781328,
      "bar_t": 1796814000,
-     "c0": 198.66000366210938
+     "c0": 198.66000366210938,
+     "resolved": true,
+     "up": true,
+     "correct": false
     },
     {
      "t": 1796825508.6819167,
@@ -3123,10 +3261,52 @@
      "p": 0.5071903329756573,
      "bar_t": 1796889600,
      "c0": 203.0500030517578
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FCHI",
+     "p": 0.5248987972117689,
+     "bar_t": 1796893200,
+     "c0": 8351.919921875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^STOXX50E",
+     "p": 0.5305410443899021,
+     "bar_t": 1796893200,
+     "c0": 6182.5400390625
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^GDAXI",
+     "p": 0.5156477831171891,
+     "bar_t": 1796893200,
+     "c0": 25875.5
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FTSE",
+     "p": 0.5170311952256534,
+     "bar_t": 1796893200,
+     "c0": 10948.1201171875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "MC.PA",
+     "p": 0.5475813200366523,
+     "bar_t": 1796893200,
+     "c0": 394.79998779296875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "AIR.PA",
+     "p": 0.504307135175502,
+     "bar_t": 1796893200,
+     "c0": 202.8000030517578
     }
    ],
    "model": {
-    "trained_at": 1796893300.7901309
+    "trained_at": 1796896896.4486578
    },
    "backtest": {
     "period_start": 1785110400,
@@ -3655,17 +3835,12 @@
   },
   "mlp": {
    "portfolio": {
-    "cash": -1.4210854715202004e-14,
+    "cash": 162.6107223068642,
     "positions": {
      "^FCHI": {
       "qty": 0.016714644842629564,
       "cost_eur": 139.57361607802716,
       "last_buy": 1796893300.7901309
-     },
-     "AIR.PA": {
-      "qty": 0.30761377121374245,
-      "cost_eur": 61.19629605191021,
-      "last_buy": 1796825508.6819167
      },
      "^STOXX50E": {
       "qty": 0.02549394223129156,
@@ -3687,18 +3862,13 @@
       "cost_eur": 88.24595089676757,
       "last_buy": 1796829380.2208056
      },
-     "^FTSE": {
-      "qty": 0.007644660631737089,
-      "cost_eur": 101.09862685358327,
-      "last_buy": 1796829380.2208056
-     },
      "MSFT": {
       "qty": 0.3768097080877888,
       "cost_eur": 159.22059257627782,
       "last_buy": 1796847377.3754897
      }
     },
-    "fees_paid": 1.9729824739185573
+    "fees_paid": 2.135755969721224
    },
    "trades": [
     {
@@ -3947,104 +4117,130 @@
      "currency": "EUR",
      "p_up": 0.5700310703374455,
      "reason": "Probabilité de hausse 57 % ≥ 55 % : cible 14 % du portefeuille"
+    },
+    {
+     "side": "sell",
+     "symbol": "^FTSE",
+     "qty": 0.007644660631737089,
+     "value_eur": 100.38942300051993,
+     "fee_eur": 0.10038942300051992,
+     "t": 1796896896.4486578,
+     "name": "FTSE 100",
+     "price": 10948.12,
+     "currency": "GBP",
+     "p_up": 0.46814198956941816,
+     "reason": "Probabilité de hausse 47 % < 48 % : sortie de la position"
+    },
+    {
+     "side": "sell",
+     "symbol": "AIR.PA",
+     "qty": 0.30761377121374245,
+     "value_eur": 62.384072802146974,
+     "fee_eur": 0.06238407280214697,
+     "t": 1796896896.4486578,
+     "name": "Airbus",
+     "price": 202.8,
+     "currency": "EUR",
+     "p_up": 0.3899067626330448,
+     "reason": "Probabilité de hausse 39 % < 48 % : sortie de la position"
     }
    ],
    "predictions": {
-    "t": 1796893300.7901309,
+    "t": 1796896896.4486578,
     "horizon_bars": 7,
     "items": [
      {
       "symbol": "^FCHI",
       "name": "CAC 40",
-      "p_up": 0.5700310703374455,
+      "p_up": 0.5629413882631752,
       "signal": "achat",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^STOXX50E",
       "name": "Euro Stoxx 50",
-      "p_up": 0.5788592166804797,
+      "p_up": 0.5858432364284054,
       "signal": "achat",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GDAXI",
       "name": "DAX",
-      "p_up": 0.510995958815099,
+      "p_up": 0.496642644515026,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^FTSE",
       "name": "FTSE 100",
-      "p_up": 0.5328336600256288,
-      "signal": "neutre",
+      "p_up": 0.46814198956941816,
+      "signal": "vente",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GSPC",
       "name": "S&P 500",
-      "p_up": 0.5685941027100945,
-      "signal": "achat",
+      "p_up": 0.5073225699063632,
+      "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
      },
      {
       "symbol": "^IXIC",
       "name": "Nasdaq Composite",
-      "p_up": 0.6062041002203482,
-      "signal": "achat",
+      "p_up": 0.5112309488245617,
+      "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
      },
      {
       "symbol": "^DJI",
       "name": "Dow Jones",
-      "p_up": 0.5547886478690981,
-      "signal": "achat",
+      "p_up": 0.49455767461398425,
+      "signal": "neutre",
       "market_open": false,
       "bar_t": 1796848200
      },
      {
       "symbol": "^N225",
       "name": "Nikkei 225",
-      "p_up": 0.531555812494571,
-      "signal": "neutre",
+      "p_up": 0.5969096232819803,
+      "signal": "achat",
       "market_open": false,
       "bar_t": 1796882400
      },
      {
       "symbol": "MC.PA",
       "name": "LVMH",
-      "p_up": 0.3760869039899035,
+      "p_up": 0.46343686033583037,
       "signal": "vente",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AIR.PA",
       "name": "Airbus",
-      "p_up": 0.5144645889181078,
-      "signal": "neutre",
+      "p_up": 0.3899067626330448,
+      "signal": "vente",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AAPL",
       "name": "Apple",
-      "p_up": 0.5777444881927158,
-      "signal": "achat",
+      "p_up": 0.471472673317951,
+      "signal": "vente",
       "market_open": false,
       "bar_t": 1796848200
      },
      {
       "symbol": "MSFT",
       "name": "Microsoft",
-      "p_up": 0.7676393118610924,
+      "p_up": 0.7363151249859986,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796848200
@@ -4057,42 +4253,60 @@
      "symbol": "^FCHI",
      "p": 0.5587777050283921,
      "bar_t": 1796814000,
-     "c0": 8345.259765625
+     "c0": 8345.259765625,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^STOXX50E",
      "p": 0.539120615766453,
      "bar_t": 1796814000,
-     "c0": 6186.419921875
+     "c0": 6186.419921875,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^GDAXI",
      "p": 0.5277471127221607,
      "bar_t": 1796814000,
-     "c0": 25858.44921875
+     "c0": 25858.44921875,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^FTSE",
      "p": 0.5203628014221393,
      "bar_t": 1796814000,
-     "c0": 10978.0400390625
+     "c0": 10978.0400390625,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "MC.PA",
      "p": 0.4992780177982252,
      "bar_t": 1796814000,
-     "c0": 398.1499938964844
+     "c0": 398.1499938964844,
+     "resolved": true,
+     "up": false,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "AIR.PA",
      "p": 0.45348069054494833,
      "bar_t": 1796814000,
-     "c0": 198.66000366210938
+     "c0": 198.66000366210938,
+     "resolved": true,
+     "up": true,
+     "correct": false
     },
     {
      "t": 1796825508.6819167,
@@ -4535,10 +4749,52 @@
      "p": 0.5144645889181078,
      "bar_t": 1796889600,
      "c0": 203.0500030517578
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FCHI",
+     "p": 0.5629413882631752,
+     "bar_t": 1796893200,
+     "c0": 8351.919921875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^STOXX50E",
+     "p": 0.5858432364284054,
+     "bar_t": 1796893200,
+     "c0": 6182.5400390625
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^GDAXI",
+     "p": 0.496642644515026,
+     "bar_t": 1796893200,
+     "c0": 25875.5
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FTSE",
+     "p": 0.46814198956941816,
+     "bar_t": 1796893200,
+     "c0": 10948.1201171875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "MC.PA",
+     "p": 0.46343686033583037,
+     "bar_t": 1796893200,
+     "c0": 394.79998779296875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "AIR.PA",
+     "p": 0.3899067626330448,
+     "bar_t": 1796893200,
+     "c0": 202.8000030517578
     }
    ],
    "model": {
-    "trained_at": 1796893300.7901309
+    "trained_at": 1796896896.4486578
    },
    "backtest": {
     "period_start": 1785110400,
@@ -5276,40 +5532,40 @@
     }
    ],
    "predictions": {
-    "t": 1796893300.7901309,
+    "t": 1796896896.4486578,
     "horizon_bars": 7,
     "items": [
      {
       "symbol": "^FCHI",
       "name": "CAC 40",
-      "p_up": 0.496,
-      "signal": "neutre",
+      "p_up": 0.552,
+      "signal": "achat",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^STOXX50E",
       "name": "Euro Stoxx 50",
-      "p_up": 0.56,
+      "p_up": 0.552,
       "signal": "achat",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GDAXI",
       "name": "DAX",
-      "p_up": 0.5,
+      "p_up": 0.512,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^FTSE",
       "name": "FTSE 100",
-      "p_up": 0.516,
+      "p_up": 0.52,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "^GSPC",
@@ -5338,7 +5594,7 @@
      {
       "symbol": "^N225",
       "name": "Nikkei 225",
-      "p_up": 0.528,
+      "p_up": 0.524,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796882400
@@ -5346,18 +5602,18 @@
      {
       "symbol": "MC.PA",
       "name": "LVMH",
-      "p_up": 0.512,
+      "p_up": 0.496,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AIR.PA",
       "name": "Airbus",
-      "p_up": 0.56,
-      "signal": "achat",
+      "p_up": 0.476,
+      "signal": "vente",
       "market_open": true,
-      "bar_t": 1796889600
+      "bar_t": 1796893200
      },
      {
       "symbol": "AAPL",
@@ -5383,42 +5639,60 @@
      "symbol": "^FCHI",
      "p": 0.528,
      "bar_t": 1796814000,
-     "c0": 8345.259765625
+     "c0": 8345.259765625,
+     "resolved": true,
+     "up": true,
+     "correct": true
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^STOXX50E",
      "p": 0.504,
      "bar_t": 1796814000,
-     "c0": 6186.419921875
+     "c0": 6186.419921875,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^GDAXI",
      "p": 0.496,
      "bar_t": 1796814000,
-     "c0": 25858.44921875
+     "c0": 25858.44921875,
+     "resolved": true,
+     "up": true,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "^FTSE",
      "p": 0.5,
      "bar_t": 1796814000,
-     "c0": 10978.0400390625
+     "c0": 10978.0400390625,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "MC.PA",
      "p": 0.504,
      "bar_t": 1796814000,
-     "c0": 398.1499938964844
+     "c0": 398.1499938964844,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796818283.8209894,
      "symbol": "AIR.PA",
      "p": 0.428,
      "bar_t": 1796814000,
-     "c0": 198.66000366210938
+     "c0": 198.66000366210938,
+     "resolved": true,
+     "up": true,
+     "correct": false
     },
     {
      "t": 1796825508.6819167,
@@ -5861,10 +6135,52 @@
      "p": 0.56,
      "bar_t": 1796889600,
      "c0": 203.0500030517578
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FCHI",
+     "p": 0.552,
+     "bar_t": 1796893200,
+     "c0": 8351.919921875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^STOXX50E",
+     "p": 0.552,
+     "bar_t": 1796893200,
+     "c0": 6182.5400390625
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^GDAXI",
+     "p": 0.512,
+     "bar_t": 1796893200,
+     "c0": 25875.5
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "^FTSE",
+     "p": 0.52,
+     "bar_t": 1796893200,
+     "c0": 10948.1201171875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "MC.PA",
+     "p": 0.496,
+     "bar_t": 1796893200,
+     "c0": 394.79998779296875
+    },
+    {
+     "t": 1796896896.4486578,
+     "symbol": "AIR.PA",
+     "p": 0.476,
+     "bar_t": 1796893200,
+     "c0": 202.8000030517578
     }
    ],
    "model": {
-    "trained_at": 1796893300.7901309
+    "trained_at": 1796896896.4486578
    },
    "backtest": {
     "period_start": 1785110400,
@@ -6392,11 +6708,11 @@
    }
   }
  },
- "last_decision": 1796893300.7901309,
- "decisions": 11,
+ "last_decision": 1796896896.4486578,
+ "decisions": 12,
  "backtest_date": "2026-12-10",
  "data": {
-  "trained_at": 1796893300.7901309,
+  "trained_at": 1796896896.4486578,
   "rows": 46224,
   "symbols": 12,
   "features": [
@@ -6419,8 +6735,8 @@
    "dow"
   ],
   "horizon_bars": 7,
-  "first_bar": 1736164800,
-  "last_bar": 1796889600
+  "first_bar": 1736168400,
+  "last_bar": 1796893200
  },
  "equity": [
   [
@@ -6845,6 +7161,15 @@
    998.95,
    999.44,
    997.64
+  ],
+  [
+   1796896896,
+   997.5,
+   999.32,
+   998.32,
+   998.98,
+   999.24,
+   997.52
   ]
  ],
  "errors": []
