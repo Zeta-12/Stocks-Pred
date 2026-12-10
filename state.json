@@ -224,13 +224,13 @@
     }
    ],
    "predictions": {
-    "t": 1796929292.1125226,
+    "t": 1796932898.8600132,
     "horizon_bars": 7,
     "items": [
      {
       "symbol": "^FCHI",
       "name": "CAC 40",
-      "p_up": 0.5579868932853554,
+      "p_up": 0.5609367167368267,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -238,7 +238,7 @@
      {
       "symbol": "^STOXX50E",
       "name": "Euro Stoxx 50",
-      "p_up": 0.5598938433207885,
+      "p_up": 0.5579144990447858,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -246,7 +246,7 @@
      {
       "symbol": "^GDAXI",
       "name": "DAX",
-      "p_up": 0.5578402343887797,
+      "p_up": 0.5568769510871093,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -254,7 +254,7 @@
      {
       "symbol": "^FTSE",
       "name": "FTSE 100",
-      "p_up": 0.5574658272517016,
+      "p_up": 0.5597882340148618,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -262,31 +262,31 @@
      {
       "symbol": "^GSPC",
       "name": "S&P 500",
-      "p_up": 0.5696289995862188,
+      "p_up": 0.5572248744811392,
       "signal": "achat",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^IXIC",
       "name": "Nasdaq Composite",
-      "p_up": 0.46960262113843343,
-      "signal": "vente",
+      "p_up": 0.4974737325761534,
+      "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^DJI",
       "name": "Dow Jones",
-      "p_up": 0.5558789718367316,
-      "signal": "achat",
+      "p_up": 0.5451965498490867,
+      "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^N225",
       "name": "Nikkei 225",
-      "p_up": 0.47071208051885016,
+      "p_up": 0.46899237111311803,
       "signal": "vente",
       "market_open": false,
       "bar_t": 1796882400
@@ -294,7 +294,7 @@
      {
       "symbol": "MC.PA",
       "name": "LVMH",
-      "p_up": 0.5297646582353626,
+      "p_up": 0.5377492926002772,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796918400
@@ -302,7 +302,7 @@
      {
       "symbol": "AIR.PA",
       "name": "Airbus",
-      "p_up": 0.5135773847592293,
+      "p_up": 0.5112057650508989,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796918400
@@ -310,18 +310,18 @@
      {
       "symbol": "AAPL",
       "name": "Apple",
-      "p_up": 0.4617922873050372,
-      "signal": "vente",
+      "p_up": 0.49385774365283586,
+      "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "MSFT",
       "name": "Microsoft",
-      "p_up": 0.42833464847713626,
+      "p_up": 0.4340684646720576,
       "signal": "vente",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      }
     ]
    },
@@ -821,35 +821,50 @@
      "symbol": "^GSPC",
      "p": 0.553166647217207,
      "bar_t": 1796841000,
-     "c0": 7184.240234375
+     "c0": 7184.240234375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^IXIC",
      "p": 0.44626236036587147,
      "bar_t": 1796841000,
-     "c0": 23792.41015625
+     "c0": 23792.41015625,
+     "resolved": true,
+     "up": false,
+     "correct": true
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^DJI",
      "p": 0.5422825719454429,
      "bar_t": 1796841000,
-     "c0": 50275.12109375
+     "c0": 50275.12109375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "AAPL",
      "p": 0.5241310098974958,
      "bar_t": 1796841000,
-     "c0": 348.30999755859375
+     "c0": 348.30999755859375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "MSFT",
      "p": 0.5321482736661745,
      "bar_t": 1796841000,
-     "c0": 454.375
+     "c0": 454.375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796879633.8369815,
@@ -1464,10 +1479,45 @@
      "p": 0.42833464847713626,
      "bar_t": 1796923800,
      "c0": 444.9599914550781
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^GSPC",
+     "p": 0.5572248744811392,
+     "bar_t": 1796927400,
+     "c0": 7077.06005859375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^IXIC",
+     "p": 0.4974737325761534,
+     "bar_t": 1796927400,
+     "c0": 23437.58984375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^DJI",
+     "p": 0.5451965498490867,
+     "bar_t": 1796927400,
+     "c0": 49362.16015625
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "AAPL",
+     "p": 0.49385774365283586,
+     "bar_t": 1796927400,
+     "c0": 343.1199951171875
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "MSFT",
+     "p": 0.4340684646720576,
+     "bar_t": 1796927400,
+     "c0": 443.8550109863281
     }
    ],
    "model": {
-    "trained_at": 1796929292.1125226
+    "trained_at": 1796932898.8600132
    },
    "backtest": {
     "period_start": 1785110400,
@@ -2192,13 +2242,13 @@
     }
    ],
    "predictions": {
-    "t": 1796929292.1125226,
+    "t": 1796932898.8600132,
     "horizon_bars": 7,
     "items": [
      {
       "symbol": "^FCHI",
       "name": "CAC 40",
-      "p_up": 0.5296239528860694,
+      "p_up": 0.5294027993774563,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796918400
@@ -2206,7 +2256,7 @@
      {
       "symbol": "^STOXX50E",
       "name": "Euro Stoxx 50",
-      "p_up": 0.5254399804061648,
+      "p_up": 0.5254975721761973,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796918400
@@ -2214,7 +2264,7 @@
      {
       "symbol": "^GDAXI",
       "name": "DAX",
-      "p_up": 0.5257182291526262,
+      "p_up": 0.5255680095269101,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796918400
@@ -2222,7 +2272,7 @@
      {
       "symbol": "^FTSE",
       "name": "FTSE 100",
-      "p_up": 0.5414611875785355,
+      "p_up": 0.5412960637483827,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796918400
@@ -2230,31 +2280,31 @@
      {
       "symbol": "^GSPC",
       "name": "S&P 500",
-      "p_up": 0.5568247433396818,
+      "p_up": 0.5539989064286908,
       "signal": "achat",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^IXIC",
       "name": "Nasdaq Composite",
-      "p_up": 0.5688473938090427,
+      "p_up": 0.5605872484529668,
       "signal": "achat",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^DJI",
       "name": "Dow Jones",
-      "p_up": 0.5542095666338197,
+      "p_up": 0.5500604733173576,
       "signal": "achat",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^N225",
       "name": "Nikkei 225",
-      "p_up": 0.5409105558761594,
+      "p_up": 0.539745816519238,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796882400
@@ -2262,7 +2312,7 @@
      {
       "symbol": "MC.PA",
       "name": "LVMH",
-      "p_up": 0.5421504346866857,
+      "p_up": 0.5423914572678982,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796918400
@@ -2270,7 +2320,7 @@
      {
       "symbol": "AIR.PA",
       "name": "Airbus",
-      "p_up": 0.5069558146443022,
+      "p_up": 0.5069277554900985,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796918400
@@ -2278,18 +2328,18 @@
      {
       "symbol": "AAPL",
       "name": "Apple",
-      "p_up": 0.5424258536555272,
+      "p_up": 0.5370660716667542,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "MSFT",
       "name": "Microsoft",
-      "p_up": 0.5687756063135613,
+      "p_up": 0.562610045808005,
       "signal": "achat",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      }
     ]
    },
@@ -2789,35 +2839,50 @@
      "symbol": "^GSPC",
      "p": 0.5315979054395263,
      "bar_t": 1796841000,
-     "c0": 7184.240234375
+     "c0": 7184.240234375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^IXIC",
      "p": 0.526359317185719,
      "bar_t": 1796841000,
-     "c0": 23792.41015625
+     "c0": 23792.41015625,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^DJI",
      "p": 0.5211017944032292,
      "bar_t": 1796841000,
-     "c0": 50275.12109375
+     "c0": 50275.12109375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "AAPL",
      "p": 0.5321956782894408,
      "bar_t": 1796841000,
-     "c0": 348.30999755859375
+     "c0": 348.30999755859375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "MSFT",
      "p": 0.5728824298044987,
      "bar_t": 1796841000,
-     "c0": 454.375
+     "c0": 454.375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796879633.8369815,
@@ -3432,10 +3497,45 @@
      "p": 0.5687756063135613,
      "bar_t": 1796923800,
      "c0": 444.9599914550781
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^GSPC",
+     "p": 0.5539989064286908,
+     "bar_t": 1796927400,
+     "c0": 7077.06005859375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^IXIC",
+     "p": 0.5605872484529668,
+     "bar_t": 1796927400,
+     "c0": 23437.58984375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^DJI",
+     "p": 0.5500604733173576,
+     "bar_t": 1796927400,
+     "c0": 49362.16015625
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "AAPL",
+     "p": 0.5370660716667542,
+     "bar_t": 1796927400,
+     "c0": 343.1199951171875
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "MSFT",
+     "p": 0.562610045808005,
+     "bar_t": 1796927400,
+     "c0": 443.8550109863281
     }
    ],
    "model": {
-    "trained_at": 1796929292.1125226
+    "trained_at": 1796932898.8600132
    },
    "backtest": {
     "period_start": 1785110400,
@@ -4080,13 +4180,13 @@
     }
    ],
    "predictions": {
-    "t": 1796929292.1125226,
+    "t": 1796932898.8600132,
     "horizon_bars": 7,
     "items": [
      {
       "symbol": "^FCHI",
       "name": "CAC 40",
-      "p_up": 0.5650005608694803,
+      "p_up": 0.5648942851846065,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -4094,7 +4194,7 @@
      {
       "symbol": "^STOXX50E",
       "name": "Euro Stoxx 50",
-      "p_up": 0.5658880085001508,
+      "p_up": 0.5730785652314618,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -4102,7 +4202,7 @@
      {
       "symbol": "^GDAXI",
       "name": "DAX",
-      "p_up": 0.5656657366187251,
+      "p_up": 0.5727147953276495,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -4110,7 +4210,7 @@
      {
       "symbol": "^FTSE",
       "name": "FTSE 100",
-      "p_up": 0.5767293843041337,
+      "p_up": 0.5784163069262148,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -4118,31 +4218,31 @@
      {
       "symbol": "^GSPC",
       "name": "S&P 500",
-      "p_up": 0.5579417285643289,
-      "signal": "achat",
+      "p_up": 0.5439771389727707,
+      "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^IXIC",
       "name": "Nasdaq Composite",
-      "p_up": 0.48766059503791137,
-      "signal": "neutre",
+      "p_up": 0.47378485262511466,
+      "signal": "vente",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^DJI",
       "name": "Dow Jones",
-      "p_up": 0.5758028939739177,
-      "signal": "achat",
+      "p_up": 0.5421007307411188,
+      "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^N225",
       "name": "Nikkei 225",
-      "p_up": 0.49404092565905966,
+      "p_up": 0.48051371979576024,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796882400
@@ -4150,7 +4250,7 @@
      {
       "symbol": "MC.PA",
       "name": "LVMH",
-      "p_up": 0.5542622022550006,
+      "p_up": 0.5569741380426824,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -4158,7 +4258,7 @@
      {
       "symbol": "AIR.PA",
       "name": "Airbus",
-      "p_up": 0.5172564305441416,
+      "p_up": 0.5181192909042341,
       "signal": "neutre",
       "market_open": false,
       "bar_t": 1796918400
@@ -4166,18 +4266,18 @@
      {
       "symbol": "AAPL",
       "name": "Apple",
-      "p_up": 0.4469725735045293,
+      "p_up": 0.45344301179445123,
       "signal": "vente",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "MSFT",
       "name": "Microsoft",
-      "p_up": 0.45301199205551634,
+      "p_up": 0.46952333339205715,
       "signal": "vente",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      }
     ]
    },
@@ -4677,35 +4777,50 @@
      "symbol": "^GSPC",
      "p": 0.5582441065465938,
      "bar_t": 1796841000,
-     "c0": 7184.240234375
+     "c0": 7184.240234375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^IXIC",
      "p": 0.46277606789820214,
      "bar_t": 1796841000,
-     "c0": 23792.41015625
+     "c0": 23792.41015625,
+     "resolved": true,
+     "up": false,
+     "correct": true
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^DJI",
      "p": 0.5295431064553747,
      "bar_t": 1796841000,
-     "c0": 50275.12109375
+     "c0": 50275.12109375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "AAPL",
      "p": 0.5125870400661737,
      "bar_t": 1796841000,
-     "c0": 348.30999755859375
+     "c0": 348.30999755859375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "MSFT",
      "p": 0.5097681473386091,
      "bar_t": 1796841000,
-     "c0": 454.375
+     "c0": 454.375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796879633.8369815,
@@ -5320,10 +5435,45 @@
      "p": 0.45301199205551634,
      "bar_t": 1796923800,
      "c0": 444.9599914550781
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^GSPC",
+     "p": 0.5439771389727707,
+     "bar_t": 1796927400,
+     "c0": 7077.06005859375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^IXIC",
+     "p": 0.47378485262511466,
+     "bar_t": 1796927400,
+     "c0": 23437.58984375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^DJI",
+     "p": 0.5421007307411188,
+     "bar_t": 1796927400,
+     "c0": 49362.16015625
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "AAPL",
+     "p": 0.45344301179445123,
+     "bar_t": 1796927400,
+     "c0": 343.1199951171875
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "MSFT",
+     "p": 0.46952333339205715,
+     "bar_t": 1796927400,
+     "c0": 443.8550109863281
     }
    ],
    "model": {
-    "trained_at": 1796929292.1125226
+    "trained_at": 1796932898.8600132
    },
    "backtest": {
     "period_start": 1785110400,
@@ -6363,13 +6513,13 @@
     }
    ],
    "predictions": {
-    "t": 1796929292.1125226,
+    "t": 1796932898.8600132,
     "horizon_bars": 7,
     "items": [
      {
       "symbol": "^FCHI",
       "name": "CAC 40",
-      "p_up": 0.6671314347060675,
+      "p_up": 0.6365307800920269,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -6377,7 +6527,7 @@
      {
       "symbol": "^STOXX50E",
       "name": "Euro Stoxx 50",
-      "p_up": 0.6729722462866781,
+      "p_up": 0.6411701828592254,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -6385,7 +6535,7 @@
      {
       "symbol": "^GDAXI",
       "name": "DAX",
-      "p_up": 0.6888168782225864,
+      "p_up": 0.6306163393033408,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -6393,7 +6543,7 @@
      {
       "symbol": "^FTSE",
       "name": "FTSE 100",
-      "p_up": 0.6837505225856276,
+      "p_up": 0.6241867338566205,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -6401,31 +6551,31 @@
      {
       "symbol": "^GSPC",
       "name": "S&P 500",
-      "p_up": 0.1666478671136166,
+      "p_up": 0.45731092115702776,
       "signal": "vente",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^IXIC",
       "name": "Nasdaq Composite",
-      "p_up": 0.23989731551517998,
+      "p_up": 0.4651697564319266,
       "signal": "vente",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^DJI",
       "name": "Dow Jones",
-      "p_up": 0.35126235050243515,
+      "p_up": 0.4477980682291278,
       "signal": "vente",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^N225",
       "name": "Nikkei 225",
-      "p_up": 0.6570552542213269,
+      "p_up": 0.6059764738916494,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796882400
@@ -6433,7 +6583,7 @@
      {
       "symbol": "MC.PA",
       "name": "LVMH",
-      "p_up": 0.6767124186963561,
+      "p_up": 0.6382575929052811,
       "signal": "achat",
       "market_open": false,
       "bar_t": 1796918400
@@ -6441,7 +6591,7 @@
      {
       "symbol": "AIR.PA",
       "name": "Airbus",
-      "p_up": 0.3337077901100272,
+      "p_up": 0.38005958380446736,
       "signal": "vente",
       "market_open": false,
       "bar_t": 1796918400
@@ -6449,18 +6599,18 @@
      {
       "symbol": "AAPL",
       "name": "Apple",
-      "p_up": 0.47323600002524363,
-      "signal": "vente",
+      "p_up": 0.5067296510298395,
+      "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "MSFT",
       "name": "Microsoft",
-      "p_up": 0.31169951803441687,
+      "p_up": 0.26817428265586907,
       "signal": "vente",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      }
     ]
    },
@@ -6960,35 +7110,50 @@
      "symbol": "^GSPC",
      "p": 0.5542520554194842,
      "bar_t": 1796841000,
-     "c0": 7184.240234375
+     "c0": 7184.240234375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^IXIC",
      "p": 0.48732776010748424,
      "bar_t": 1796841000,
-     "c0": 23792.41015625
+     "c0": 23792.41015625,
+     "resolved": true,
+     "up": false,
+     "correct": true
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^DJI",
      "p": 0.579801506540888,
      "bar_t": 1796841000,
-     "c0": 50275.12109375
+     "c0": 50275.12109375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "AAPL",
      "p": 0.40801377287163865,
      "bar_t": 1796841000,
-     "c0": 348.30999755859375
+     "c0": 348.30999755859375,
+     "resolved": true,
+     "up": false,
+     "correct": true
     },
     {
      "t": 1796847377.3754897,
      "symbol": "MSFT",
      "p": 0.7639633941027706,
      "bar_t": 1796841000,
-     "c0": 454.375
+     "c0": 454.375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796879633.8369815,
@@ -7603,10 +7768,45 @@
      "p": 0.31169951803441687,
      "bar_t": 1796923800,
      "c0": 444.9599914550781
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^GSPC",
+     "p": 0.45731092115702776,
+     "bar_t": 1796927400,
+     "c0": 7077.06005859375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^IXIC",
+     "p": 0.4651697564319266,
+     "bar_t": 1796927400,
+     "c0": 23437.58984375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^DJI",
+     "p": 0.4477980682291278,
+     "bar_t": 1796927400,
+     "c0": 49362.16015625
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "AAPL",
+     "p": 0.5067296510298395,
+     "bar_t": 1796927400,
+     "c0": 343.1199951171875
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "MSFT",
+     "p": 0.26817428265586907,
+     "bar_t": 1796927400,
+     "c0": 443.8550109863281
     }
    ],
    "model": {
-    "trained_at": 1796929292.1125226
+    "trained_at": 1796932898.8600132
    },
    "backtest": {
     "period_start": 1785110400,
@@ -8135,7 +8335,7 @@
   },
   "knn": {
    "portfolio": {
-    "cash": 308.52732878681053,
+    "cash": 101.19605869524327,
     "positions": {
      "^STOXX50E": {
       "qty": 0.016903614116368912,
@@ -8158,9 +8358,9 @@
       "last_buy": 1796829380.2208056
      },
      "AAPL": {
-      "qty": 0.26209504814387463,
-      "cost_eur": 84.9848799789036,
-      "last_buy": 1796829380.2208056
+      "qty": 0.4191795754273976,
+      "cost_eur": 135.07205758951525,
+      "last_buy": 1796932898.8600132
      },
      "MC.PA": {
       "qty": 0.15985239675377771,
@@ -8176,9 +8376,14 @@
       "qty": 0.17872491424054845,
       "cost_eur": 36.326383930379905,
       "last_buy": 1796893300.7901309
+     },
+     "^IXIC": {
+      "qty": 0.007229537124918398,
+      "cost_eur": 157.2440924809556,
+      "last_buy": 1796932898.8600132
      }
     },
-    "fees_paid": 1.695874919037373
+    "fees_paid": 1.9029990649829944
    },
    "trades": [
     {
@@ -8362,10 +8567,36 @@
      "currency": "USD",
      "p_up": 0.472,
      "reason": "Probabilité de hausse 47 % < 48 % : sortie de la position"
+    },
+    {
+     "side": "buy",
+     "symbol": "^IXIC",
+     "qty": 0.007229537124918398,
+     "value_eur": 157.0870054754801,
+     "fee_eur": 0.1570870054754801,
+     "t": 1796932898.8600132,
+     "name": "Nasdaq Composite",
+     "price": 23397.25,
+     "currency": "USD",
+     "p_up": 0.58,
+     "reason": "Probabilité de hausse 58 % ≥ 55 % : cible 16 % du portefeuille"
+    },
+    {
+     "side": "buy",
+     "symbol": "AAPL",
+     "qty": 0.15708452728352298,
+     "value_eur": 50.037140470141516,
+     "fee_eur": 0.05003714047014152,
+     "t": 1796932898.8600132,
+     "name": "Apple",
+     "price": 343.0,
+     "currency": "USD",
+     "p_up": 0.568,
+     "reason": "Probabilité de hausse 57 % ≥ 55 % : cible 14 % du portefeuille"
     }
    ],
    "predictions": {
-    "t": 1796929292.1125226,
+    "t": 1796932898.8600132,
     "horizon_bars": 7,
     "items": [
      {
@@ -8403,26 +8634,26 @@
      {
       "symbol": "^GSPC",
       "name": "S&P 500",
-      "p_up": 0.504,
-      "signal": "neutre",
+      "p_up": 0.56,
+      "signal": "achat",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^IXIC",
       "name": "Nasdaq Composite",
-      "p_up": 0.472,
-      "signal": "vente",
+      "p_up": 0.58,
+      "signal": "achat",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^DJI",
       "name": "Dow Jones",
-      "p_up": 0.528,
+      "p_up": 0.536,
       "signal": "neutre",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "^N225",
@@ -8451,18 +8682,18 @@
      {
       "symbol": "AAPL",
       "name": "Apple",
-      "p_up": 0.52,
-      "signal": "neutre",
+      "p_up": 0.568,
+      "signal": "achat",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      },
      {
       "symbol": "MSFT",
       "name": "Microsoft",
-      "p_up": 0.44,
+      "p_up": 0.456,
       "signal": "vente",
       "market_open": true,
-      "bar_t": 1796923800
+      "bar_t": 1796927400
      }
     ]
    },
@@ -8962,35 +9193,50 @@
      "symbol": "^GSPC",
      "p": 0.556,
      "bar_t": 1796841000,
-     "c0": 7184.240234375
+     "c0": 7184.240234375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^IXIC",
      "p": 0.52,
      "bar_t": 1796841000,
-     "c0": 23792.41015625
+     "c0": 23792.41015625,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "^DJI",
      "p": 0.596,
      "bar_t": 1796841000,
-     "c0": 50275.12109375
+     "c0": 50275.12109375,
+     "resolved": true,
+     "up": false,
+     "correct": false
     },
     {
      "t": 1796847377.3754897,
      "symbol": "AAPL",
      "p": 0.488,
      "bar_t": 1796841000,
-     "c0": 348.30999755859375
+     "c0": 348.30999755859375,
+     "resolved": true,
+     "up": false,
+     "correct": true
     },
     {
      "t": 1796847377.3754897,
      "symbol": "MSFT",
      "p": 0.492,
      "bar_t": 1796841000,
-     "c0": 454.375
+     "c0": 454.375,
+     "resolved": true,
+     "up": false,
+     "correct": true
     },
     {
      "t": 1796879633.8369815,
@@ -9605,10 +9851,45 @@
      "p": 0.44,
      "bar_t": 1796923800,
      "c0": 444.9599914550781
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^GSPC",
+     "p": 0.56,
+     "bar_t": 1796927400,
+     "c0": 7077.06005859375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^IXIC",
+     "p": 0.58,
+     "bar_t": 1796927400,
+     "c0": 23437.58984375
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "^DJI",
+     "p": 0.536,
+     "bar_t": 1796927400,
+     "c0": 49362.16015625
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "AAPL",
+     "p": 0.568,
+     "bar_t": 1796927400,
+     "c0": 343.1199951171875
+    },
+    {
+     "t": 1796932898.8600132,
+     "symbol": "MSFT",
+     "p": 0.456,
+     "bar_t": 1796927400,
+     "c0": 443.8550109863281
     }
    ],
    "model": {
-    "trained_at": 1796929292.1125226
+    "trained_at": 1796932898.8600132
    },
    "backtest": {
     "period_start": 1785110400,
@@ -10136,11 +10417,11 @@
    }
   }
  },
- "last_decision": 1796929292.1125226,
- "decisions": 21,
+ "last_decision": 1796932898.8600132,
+ "decisions": 22,
  "backtest_date": "2026-12-10",
  "data": {
-  "trained_at": 1796929292.1125226,
+  "trained_at": 1796932898.8600132,
   "rows": 46230,
   "symbols": 12,
   "features": [
@@ -10164,7 +10445,7 @@
   ],
   "horizon_bars": 7,
   "first_bar": 1736244000,
-  "last_bar": 1796927400
+  "last_bar": 1796931000
  },
  "equity": [
   [
@@ -10949,6 +11230,15 @@
    991.27,
    987.78,
    982.13
+  ],
+  [
+   1796932898,
+   984.46,
+   991.57,
+   983.66,
+   990.9,
+   987.46,
+   981.59
   ]
  ],
  "errors": []
